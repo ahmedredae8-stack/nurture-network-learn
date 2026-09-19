@@ -141,6 +141,99 @@ export type Database = {
         }
         Relationships: []
       }
+      chat_conversations: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: string
+          school_id: string | null
+          title: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind: string
+          school_id?: string | null
+          title?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          school_id?: string | null
+          title?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_conversations_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_members: {
+        Row: {
+          conversation_id: string
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          conversation_id: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          conversation_id?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_members_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "chat_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_messages: {
+        Row: {
+          body: string
+          conversation_id: string
+          created_at: string
+          id: string
+          sender_id: string
+        }
+        Insert: {
+          body: string
+          conversation_id: string
+          created_at?: string
+          id?: string
+          sender_id: string
+        }
+        Update: {
+          body?: string
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "chat_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       courses: {
         Row: {
           color: string
@@ -194,6 +287,35 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      districts: {
+        Row: {
+          created_at: string
+          governorate_id: string
+          id: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          governorate_id: string
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          governorate_id?: string
+          id?: string
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "districts_governorate_id_fkey"
+            columns: ["governorate_id"]
+            isOneToOne: false
+            referencedRelation: "governorates"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       forum_posts: {
         Row: {
@@ -296,6 +418,24 @@ export type Database = {
           created_at?: string
           id?: string
           title?: string
+        }
+        Relationships: []
+      }
+      governorates: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
         }
         Relationships: []
       }
@@ -547,11 +687,18 @@ export type Database = {
           avatar_url: string | null
           created_at: string
           display_name: string | null
+          district_id: string | null
+          father_name: string | null
+          first_name: string | null
           gems: number
+          governorate_id: string | null
+          grandfather_name: string | null
           hearts: number
           hearts_updated_at: string
           id: string
           last_active_date: string | null
+          school_id: string | null
+          school_name: string | null
           status: Database["public"]["Enums"]["account_status"]
           status_reason: string | null
           streak: number
@@ -565,11 +712,18 @@ export type Database = {
           avatar_url?: string | null
           created_at?: string
           display_name?: string | null
+          district_id?: string | null
+          father_name?: string | null
+          first_name?: string | null
           gems?: number
+          governorate_id?: string | null
+          grandfather_name?: string | null
           hearts?: number
           hearts_updated_at?: string
           id: string
           last_active_date?: string | null
+          school_id?: string | null
+          school_name?: string | null
           status?: Database["public"]["Enums"]["account_status"]
           status_reason?: string | null
           streak?: number
@@ -583,11 +737,18 @@ export type Database = {
           avatar_url?: string | null
           created_at?: string
           display_name?: string | null
+          district_id?: string | null
+          father_name?: string | null
+          first_name?: string | null
           gems?: number
+          governorate_id?: string | null
+          grandfather_name?: string | null
           hearts?: number
           hearts_updated_at?: string
           id?: string
           last_active_date?: string | null
+          school_id?: string | null
+          school_name?: string | null
           status?: Database["public"]["Enums"]["account_status"]
           status_reason?: string | null
           streak?: number
@@ -597,7 +758,29 @@ export type Database = {
           username?: string | null
           xp?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profiles_district_id_fkey"
+            columns: ["district_id"]
+            isOneToOne: false
+            referencedRelation: "districts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profiles_governorate_id_fkey"
+            columns: ["governorate_id"]
+            isOneToOne: false
+            referencedRelation: "governorates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profiles_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       project_attachments: {
         Row: {
@@ -789,6 +972,7 @@ export type Database = {
           avatar_url: string | null
           display_name: string | null
           id: string
+          school_id: string | null
           streak: number
           updated_at: string
           username: string | null
@@ -798,6 +982,7 @@ export type Database = {
           avatar_url?: string | null
           display_name?: string | null
           id: string
+          school_id?: string | null
           streak?: number
           updated_at?: string
           username?: string | null
@@ -807,12 +992,45 @@ export type Database = {
           avatar_url?: string | null
           display_name?: string | null
           id?: string
+          school_id?: string | null
           streak?: number
           updated_at?: string
           username?: string | null
           xp?: number
         }
         Relationships: []
+      }
+      schools: {
+        Row: {
+          created_at: string
+          district_id: string
+          id: string
+          name: string
+          stage: string | null
+        }
+        Insert: {
+          created_at?: string
+          district_id: string
+          id?: string
+          name: string
+          stage?: string | null
+        }
+        Update: {
+          created_at?: string
+          district_id?: string
+          id?: string
+          name?: string
+          stage?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "schools_district_id_fkey"
+            columns: ["district_id"]
+            isOneToOne: false
+            referencedRelation: "districts"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       site_settings: {
         Row: {
