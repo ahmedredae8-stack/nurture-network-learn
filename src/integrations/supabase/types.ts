@@ -49,6 +49,62 @@ export type Database = {
           },
         ]
       }
+      ai_jobs: {
+        Row: {
+          article: string
+          attempts: number
+          brief: string
+          character_ids: string[]
+          created_at: string
+          error: string | null
+          id: string
+          lesson_id: string
+          mode: string
+          msg_count: number
+          priority: number
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          article?: string
+          attempts?: number
+          brief?: string
+          character_ids?: string[]
+          created_at?: string
+          error?: string | null
+          id?: string
+          lesson_id: string
+          mode?: string
+          msg_count?: number
+          priority?: number
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          article?: string
+          attempts?: number
+          brief?: string
+          character_ids?: string[]
+          created_at?: string
+          error?: string | null
+          id?: string
+          lesson_id?: string
+          mode?: string
+          msg_count?: number
+          priority?: number
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_jobs_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       characters: {
         Row: {
           avatar_url: string | null
@@ -277,6 +333,24 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      job_secrets: {
+        Row: {
+          created_at: string
+          name: string
+          token: string
+        }
+        Insert: {
+          created_at?: string
+          name: string
+          token: string
+        }
+        Update: {
+          created_at?: string
+          name?: string
+          token?: string
+        }
+        Relationships: []
       }
       lesson_progress: {
         Row: {
@@ -707,6 +781,36 @@ export type Database = {
           target_amount?: number
           title?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      public_profiles: {
+        Row: {
+          avatar_url: string | null
+          display_name: string | null
+          id: string
+          streak: number
+          updated_at: string
+          username: string | null
+          xp: number
+        }
+        Insert: {
+          avatar_url?: string | null
+          display_name?: string | null
+          id: string
+          streak?: number
+          updated_at?: string
+          username?: string | null
+          xp?: number
+        }
+        Update: {
+          avatar_url?: string | null
+          display_name?: string | null
+          id?: string
+          streak?: number
+          updated_at?: string
+          username?: string | null
+          xp?: number
         }
         Relationships: []
       }
