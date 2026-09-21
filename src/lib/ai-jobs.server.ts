@@ -28,15 +28,16 @@ type JobRow = {
 };
 
 async function callGateway(system: string, user: string): Promise<Record<string, unknown>> {
-  const apiKey = process.env["LOVABLE_API_KEY"];
-  if (!apiKey) throw new Error("مفتاح الذكاء الاصطناعي غير مهيّأ");
+  // The admin decides whether the factory runs on the built-in key or a private one.
+  const { aiRuntime } = await import("./ai-settings.server");
+  const { provider, model, endpoint, apiKey } = await aiRuntime();
 
-  const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+  const res = await fetch(endpoint, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
     body: JSON.stringify({
-      model: "openai/gpt-5.6-sol",
-      reasoning_effort: "none",
+      model,
+      ...(provider === "lovable" ? { reasoning_effort: "none" } : {}),
       messages: [
         { role: "system", content: system },
         { role: "user", content: user },

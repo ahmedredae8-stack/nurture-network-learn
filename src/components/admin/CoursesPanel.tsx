@@ -45,9 +45,59 @@ export function CoursesPanel() {
 
   return (
     <div className="space-y-3">
+      <FeaturedCoursePicker courses={q.data ?? []} />
       {(q.data ?? []).map((c) => (
         <CourseCard key={c.id} course={c} open={openCourse === c.id} onToggle={() => setOpenCourse(openCourse === c.id ? null : c.id)} />
       ))}
+    </div>
+  );
+}
+
+/** Which course the learning path opens on by default. */
+function FeaturedCoursePicker({ courses }: { courses: Course[] }) {
+  const qc = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  const current = useQuery({
+    queryKey: ["featured-course"],
+    queryFn: async () => {
+      const { data } = await db.from("site_settings").select("value").eq("key", "featured_course_id").maybeSingle();
+      return (data?.value as string | null) ?? "";
+    },
+  });
+
+  async function pick(id: string) {
+    setBusy(true);
+    const { error } = await db.from("site_settings").upsert(
+      { key: "featured_course_id", value: id, updated_at: new Date().toISOString() },
+      { onConflict: "key" },
+    );
+    setBusy(false);
+    if (error) return toast.error(error.message);
+    toast.success("تم تحديد الكورس الافتراضي");
+    qc.invalidateQueries({ queryKey: ["featured-course"] });
+  }
+
+  return (
+    <div className="rounded-2xl border-2 border-primary/30 bg-primary/5 p-4 space-y-2">
+      <div className="text-sm font-extrabold text-primary flex items-center gap-1">
+        <BookOpen className="w-4 h-4" /> الكورس الذي يفتح تلقائياً في الصفحة الرئيسية
+      </div>
+      <select
+        disabled={busy || current.isLoading}
+        value={current.data ?? ""}
+        onChange={(e) => void pick(e.target.value)}
+        className={inp}
+      >
+        <option value="">أول كورس متاح</option>
+        {courses.map((c) => (
+          <option key={c.id} value={c.id}>
+            {c.emoji} {c.title}
+          </option>
+        ))}
+      </select>
+      <p className="text-[10px] font-bold text-muted-foreground">
+        الطالب يفتح المنصة على هذا الكورس، وواقفاً أمام آخر درس وصل إليه فيه.
+      </p>
     </div>
   );
 }
