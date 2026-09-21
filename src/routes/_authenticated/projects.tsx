@@ -8,7 +8,7 @@ import { AvatarBubble } from "@/components/AvatarBubble";
 import { useProfile } from "@/lib/useProfile";
 import { Lightbulb, Coins, CheckCircle2, Users, Send, Loader2, Plus, MessageCircle, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
-import { ForumFeed } from "@/components/ForumFeed";
+import { ChatCenter } from "@/components/ChatCenter";
 
 export const Route = createFileRoute("/_authenticated/projects")({
   head: () => ({
@@ -38,13 +38,13 @@ function ProjectsPage() {
           <TabButton active={tab === "submit"} onClick={() => setTab("submit")} icon={<Lightbulb className="w-4 h-4" />} label="قدّم فكرة" />
           <TabButton active={tab === "funding"} onClick={() => setTab("funding")} icon={<Coins className="w-4 h-4" />} label="تمويل" />
           <TabButton active={tab === "funded"} onClick={() => setTab("funded")} icon={<CheckCircle2 className="w-4 h-4" />} label="مموّلة" />
-          <TabButton active={tab === "forum"} onClick={() => setTab("forum")} icon={<Users className="w-4 h-4" />} label="المنتدى" />
+          <TabButton active={tab === "forum"} onClick={() => setTab("forum")} icon={<Users className="w-4 h-4" />} label="الدردشة" />
         </div>
 
         {tab === "submit" && <SubmitIdea />}
         {tab === "funding" && <FundingList />}
         {tab === "funded" && <FundedList />}
-        {tab === "forum" && <ForumFeed />}
+        {tab === "forum" && <ChatCenter />}
       </main>
       <BottomNav />
     </div>

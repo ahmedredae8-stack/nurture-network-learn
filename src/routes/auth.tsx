@@ -41,8 +41,9 @@ function LandingPage() {
   }, [navigate]);
 
   function goForm(next: "signin" | "signup") {
+    // Sign-in and sign-up live on their own pages (with Nilo the mascot).
     setMode(next);
-    formRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    void navigate({ to: next === "signup" ? "/signup" : "/signin" });
   }
 
   return (
