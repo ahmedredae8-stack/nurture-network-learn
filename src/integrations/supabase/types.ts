@@ -236,6 +236,8 @@ export type Database = {
       }
       courses: {
         Row: {
+          article: string
+          character_ids: string[]
           color: string
           coming_soon: boolean
           cover_url: string | null
@@ -253,6 +255,8 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          article?: string
+          character_ids?: string[]
           color?: string
           coming_soon?: boolean
           cover_url?: string | null
@@ -270,6 +274,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          article?: string
+          character_ids?: string[]
           color?: string
           coming_soon?: boolean
           cover_url?: string | null
