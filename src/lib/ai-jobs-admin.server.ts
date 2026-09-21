@@ -9,7 +9,11 @@ export async function enqueueCourseLessons(opts: {
   article: string;
 }) {
   const [{ data: course }, { data: lessons }, { data: units }] = await Promise.all([
-    supabaseAdmin.from("courses").select("title").eq("id", opts.courseId).maybeSingle(),
+    supabaseAdmin
+      .from("courses")
+      .select("title, article, character_ids")
+      .eq("id", opts.courseId)
+      .maybeSingle(),
     supabaseAdmin
       .from("lessons")
       .select("id, title, unit, order_index")

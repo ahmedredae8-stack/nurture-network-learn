@@ -12,12 +12,15 @@ import { CoursesPanel } from "@/components/admin/CoursesPanel";
 import { BrandingPanel } from "@/components/admin/BrandingPanel";
 import { UnitBuilder } from "@/components/admin/UnitBuilder";
 import { ContentFactory } from "@/components/admin/ContentFactory";
+import { SchoolsPanel } from "@/components/admin/SchoolsPanel";
+import { AiKeyPanel } from "@/components/admin/AiKeyPanel";
 import { MASCOT_MOODS } from "@/lib/mascotMoods";
 import { uploadFile } from "@/lib/upload";
 import { toast } from "sonner";
 import {
   Loader2, Users, GraduationCap, Rocket, MessageCircle, Trash2, Plus, ShieldCheck, Save,
   Ban, Pencil, Bell, Upload, ShieldOff, CheckCircle2, BookOpen, Image as ImageIcon, Factory,
+  School, KeyRound,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -38,7 +41,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
   component: AdminPage,
 });
 
-type Tab = "students" | "courses" | "lessons" | "characters" | "projects" | "notify" | "branding" | "factory";
+type Tab = "students" | "courses" | "lessons" | "characters" | "projects" | "notify" | "branding" | "factory" | "schools" | "aikey";
 
 function AdminPage() {
   const { data: isAdmin, isLoading } = useIsAdmin();
@@ -79,6 +82,8 @@ function AdminPage() {
           <TabBtn active={tab === "notify"} onClick={() => setTab("notify")} icon={<Bell className="w-4 h-4" />} label="إشعارات" />
           <TabBtn active={tab === "branding"} onClick={() => setTab("branding")} icon={<ImageIcon className="w-4 h-4" />} label="المظهر" />
           <TabBtn active={tab === "factory"} onClick={() => setTab("factory")} icon={<Factory className="w-4 h-4" />} label="المصنع" />
+          <TabBtn active={tab === "schools"} onClick={() => setTab("schools")} icon={<School className="w-4 h-4" />} label="المدارس" />
+          <TabBtn active={tab === "aikey"} onClick={() => setTab("aikey")} icon={<KeyRound className="w-4 h-4" />} label="مفتاح الـAI" />
         </div>
 
         {tab === "students" && <StudentsPanel />}
@@ -89,6 +94,8 @@ function AdminPage() {
         {tab === "notify" && <NotifyPanel />}
         {tab === "branding" && <BrandingPanel />}
         {tab === "factory" && <ContentFactory />}
+        {tab === "schools" && <SchoolsPanel />}
+        {tab === "aikey" && <AiKeyPanel />}
       </main>
       <BottomNav />
       {lesson && <LessonEditor lessonId={lesson} onClose={() => navigate({ to: "/admin", search: {} })} />}
