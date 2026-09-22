@@ -123,7 +123,14 @@ async function runJob(job: JobRow): Promise<string> {
     Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && !!x.trim()) : [];
 
   const rows = steps.map((s, i) => {
-    const char = cast.find((c) => c.name.trim() === (s.character ?? "").trim());
+    // Match by name; fall back to the teacher so no bubble ends up faceless.
+    const named = (s.character ?? "").trim();
+    const char =
+      cast.find((c) => c.name.trim() === named) ??
+      cast.find((c) => named && (c.name.includes(named) || named.includes(c.name.trim()))) ??
+      cast.find((c) => c.name.trim().startsWith("أ.")) ??
+      cast[0];
+
     const isQ = s.kind === "question" && Array.isArray(s.choices) && s.choices.length >= 2;
     const isImg = s.kind === "image";
     const isVid = s.kind === "video";
