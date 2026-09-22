@@ -1132,7 +1132,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      ai_jobs_ensure_worker: { Args: never; Returns: undefined }
+      ai_jobs_pump: { Args: never; Returns: undefined }
     }
     Enums: {
       account_status: "active" | "suspended" | "banned"

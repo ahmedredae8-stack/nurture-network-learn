@@ -43,8 +43,10 @@ export async function enqueueCourseLessons(opts: {
     lesson_id: l.id,
     msg_count: opts.msgCount,
     mode: isPhysics ? "physics" : "chat",
-    character_ids: opts.characterIds,
-    article: opts.article,
+    // Fall back to the course's own cast and reference article when the admin leaves them empty.
+    character_ids: opts.characterIds.length ? opts.characterIds : ((course?.character_ids as string[] | null) ?? []),
+    article: opts.article.trim() || ((course?.article as string | null) ?? ""),
+
     status: "pending",
     attempts: 0,
     error: null,
@@ -55,6 +57,8 @@ export async function enqueueCourseLessons(opts: {
     .from("ai_jobs")
     .upsert(rows as never, { onConflict: "lesson_id" });
   if (error) throw new Error(error.message);
+  // Wake the background worker: it unschedules itself when the queue drains.
+  await supabaseAdmin.rpc("ai_jobs_ensure_worker" as never);
   return { queued: rows.length };
 }
 
