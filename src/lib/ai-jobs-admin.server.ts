@@ -55,6 +55,8 @@ export async function enqueueCourseLessons(opts: {
     .from("ai_jobs")
     .upsert(rows as never, { onConflict: "lesson_id" });
   if (error) throw new Error(error.message);
+  // Wake the background worker: it unschedules itself when the queue drains.
+  await supabaseAdmin.rpc("ai_jobs_ensure_worker" as never);
   return { queued: rows.length };
 }
 
