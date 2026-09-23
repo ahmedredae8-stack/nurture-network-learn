@@ -5,6 +5,7 @@ import { ForumFeed } from "@/components/ForumFeed";
 import { AvatarBubble } from "@/components/AvatarBubble";
 import { toast } from "sonner";
 import { Users, User, School, ShieldCheck, Send, Loader2, Search } from "lucide-react";
+import { useIsAdmin } from "@/lib/useIsAdmin";
 
 type Tab = "public" | "dm" | "school" | "admin";
 
@@ -295,9 +296,19 @@ function SchoolChat() {
   return <Thread conversationId={conversationId} emptyText="جروب مدرستك" />;
 }
 
-/** Private line between one student and the platform admins. */
+/**
+ * The line to the platform admins.
+ * A student sees their own thread; an admin sees every student thread (inbox)
+ * and can answer inside it, so messages really reach the admins.
+ */
 function AdminChat() {
   const me = useMe();
+  const { data: isAdmin } = useIsAdmin();
+  if (isAdmin) return <AdminInbox />;
+  return <StudentAdminThread me={me} />;
+}
+
+function StudentAdminThread({ me }: { me: string | null }) {
   const [conversationId, setConversationId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -327,5 +338,69 @@ function AdminChat() {
     };
   }, [me]);
 
-  return <Thread conversationId={conversationId} emptyText="اكتب للإدارة" />;
+  return (
+    <div className="space-y-2">
+      <p className="text-[11px] font-bold text-muted-foreground">رسالتك تصل لإدارة nilex مباشرة، والرد يظهر هنا.</p>
+      <Thread conversationId={conversationId} emptyText="اكتب للإدارة" />
+    </div>
+  );
+}
+
+/** Admin inbox: every student ↔ admin thread, newest first. */
+function AdminInbox() {
+  const me = useMe();
+  const [open, setOpen] = useState<{ id: string; who: string } | null>(null);
+
+  const threads = useQuery({
+    queryKey: ["admin-inbox"],
+    queryFn: async () => {
+      const { data: convs } = await supabase
+        .from("chat_conversations")
+        .select("id,created_by,created_at")
+        .eq("kind", "admin")
+        .order("created_at", { ascending: false })
+        .limit(200);
+      const rows = (convs ?? []) as { id: string; created_by: string | null; created_at: string }[];
+      const ids = [...new Set(rows.map((r) => r.created_by).filter(Boolean))] as string[];
+      const { data: people } = ids.length
+        ? await supabase.from("public_profiles").select("id,display_name,avatar_url").in("id", ids)
+        : { data: [] };
+      const map = new Map((people ?? []).map((p) => [p.id, p as Mate]));
+      return rows.map((r) => ({ ...r, person: r.created_by ? map.get(r.created_by) ?? null : null }));
+    },
+  });
+
+  async function openThread(conversationId: string, who: string) {
+    if (me) await supabase.from("chat_members").upsert({ conversation_id: conversationId, user_id: me });
+    setOpen({ id: conversationId, who });
+  }
+
+  if (open) {
+    return (
+      <div className="space-y-2">
+        <button onClick={() => setOpen(null)} className="text-xs font-extrabold text-primary">→ رجوع لكل الرسائل</button>
+        <div className="font-extrabold">{open.who}</div>
+        <Thread conversationId={open.id} emptyText="لا رسائل" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-2">
+      <p className="text-[11px] font-bold text-muted-foreground">صندوق رسائل الإدارة — اضغط على أي محادثة للرد.</p>
+      {threads.isLoading && <Loader2 className="w-5 h-5 animate-spin text-primary mx-auto my-6" />}
+      {threads.data?.length === 0 && <p className="text-sm font-bold text-muted-foreground text-center py-8">لا رسائل من الطلاب بعد.</p>}
+      {(threads.data ?? []).map((t) => (
+        <button
+          key={t.id}
+          onClick={() => openThread(t.id, t.person?.display_name ?? "طالب")}
+          className="w-full flex items-center gap-2 bg-card border-2 border-border rounded-2xl p-3 hover:border-primary text-right"
+        >
+          <AvatarBubble url={t.person?.avatar_url ?? null} name={t.person?.display_name ?? "طالب"} size={36} />
+          <span className="font-extrabold flex-1">{t.person?.display_name ?? "طالب"}</span>
+          <span className="text-[10px] font-bold text-muted-foreground">{new Date(t.created_at).toLocaleDateString("ar-EG")}</span>
+        </button>
+      ))}
+    </div>
+  );
 }

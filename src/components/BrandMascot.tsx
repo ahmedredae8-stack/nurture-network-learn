@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import mascotAsset from "@/assets/mascot.png";
+import mascotAsset from "@/assets/nilo-mascot.png";
 import { useBrandImage, type SettingKey } from "@/lib/siteSettings";
 
 /**

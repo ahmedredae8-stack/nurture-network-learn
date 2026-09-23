@@ -16,9 +16,11 @@ export function AppTopBar() {
   return (
     <header translate="no" className="notranslate sticky top-0 z-20 bg-background/85 backdrop-blur-md border-b border-border">
       <div className="mx-auto max-w-2xl px-4 py-3 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           <NotificationsButton />
-          <NilexLogo className="h-8 sm:h-9" />
+          <Link to="/" aria-label="nilex">
+            <NilexLogo className="h-11 sm:h-12 drop-shadow-[0_2px_6px_rgba(0,0,0,0.12)]" />
+          </Link>
         </div>
         <div className="flex items-center gap-3">
           <button onClick={() => setOpen(true)} className="flex items-center gap-3" aria-label="طاقتك">
