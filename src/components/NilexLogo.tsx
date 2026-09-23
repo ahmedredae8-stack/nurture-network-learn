@@ -1,4 +1,4 @@
-import wordmark from "@/assets/nilex-wordmark.png";
+import wordmark from "@/assets/nilex-wordmark-pro.png";
 import { useBrandImage } from "@/lib/siteSettings";
 
 export function NilexLogo({ className = "h-6", withText = false }: { className?: string; withText?: boolean }) {

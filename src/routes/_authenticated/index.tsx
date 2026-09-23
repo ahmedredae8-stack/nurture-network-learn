@@ -171,11 +171,16 @@ function PathNode({ lesson, status, offset, isAdmin, onSelect }: { lesson: Lesso
 function MascotPanel() {
   const { data: profile } = useProfile();
   return (
-    <div className="mx-4 mt-4 mb-2 rounded-2xl bg-card border border-border p-4 flex items-center gap-3 shadow-sm">
-      <BrandMascot slot="mascot_home" alt="نيلو المساعد" size={64} className="w-16 h-16 animate-bob object-contain" />
-      <div className="flex-1">
-        <div className="text-sm font-extrabold">أهلاً {profile?.display_name ?? ""}! أنا نيلو 🤖</div>
-        <div className="text-xs text-muted-foreground">أكمل درسك اليومي واحصل على +5 جواهر.</div>
+    <div className="mx-4 mt-4 mb-2 rounded-3xl border-2 border-border bg-gradient-to-l from-primary/10 via-card to-card p-4 pt-2 flex items-end gap-4 shadow-sm overflow-hidden">
+      <BrandMascot
+        slot="mascot_home"
+        alt="نيلو المساعد"
+        size={132}
+        className="w-28 h-28 sm:w-36 sm:h-36 shrink-0 object-contain"
+      />
+      <div className="flex-1 pb-2">
+        <div className="text-base font-extrabold leading-6">أهلاً {profile?.display_name ?? ""}! أنا نيلو 🪶</div>
+        <div className="text-xs font-bold text-muted-foreground mt-1 leading-5">أكمل درسك اليومي واحصل على +5 جواهر.</div>
       </div>
     </div>
   );
@@ -239,9 +244,24 @@ function Home_() {
   const [selected, setSelected] = useState<{ lesson: Lesson; status: Status } | null>(null);
 
   const courses = coursesQ.data ?? [];
+
+  // The admin picks which course opens by default on the home screen.
+  const featuredQ = useQuery({
+    queryKey: ["featured-course-id"],
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { data } = await supabase.from("site_settings").select("value").eq("key", "featured_course_id").maybeSingle();
+      return (data as { value: string | null } | null)?.value ?? null;
+    },
+  });
+
   const activeCourse = useMemo(
-    () => courses.find((c) => c.slug === courseSlug) ?? courses.find((c) => !c.coming_soon) ?? courses[0],
-    [courses, courseSlug],
+    () =>
+      courses.find((c) => c.slug === courseSlug) ??
+      courses.find((c) => c.id === featuredQ.data) ??
+      courses.find((c) => !c.coming_soon) ??
+      courses[0],
+    [courses, courseSlug, featuredQ.data],
   );
 
   const lessons = useMemo(
