@@ -20,8 +20,16 @@ export const DEFAULT_MODELS: Record<Provider, string> = {
   lovable: "openai/gpt-5.6-sol",
   openai: "gpt-4.1",
   gemini: "gemini-2.5-flash",
-  openrouter: "openai/gpt-4.1",
+  openrouter: "nvidia/nemotron-3-ultra-550b-a55b:free",
 };
+
+/** Optional server-side fallback keys (set as project secrets). */
+const ENV_KEYS: Partial<Record<Provider, string>> = {
+  openrouter: "OPENROUTER_API_KEY",
+  openai: "OPENAI_API_KEY",
+  gemini: "GEMINI_API_KEY",
+};
+
 
 async function setting(key: string): Promise<string | null> {
   const { data } = await supabaseAdmin.from("site_settings").select("value").eq("key", key).maybeSingle();
