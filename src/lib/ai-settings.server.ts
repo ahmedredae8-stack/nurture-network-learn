@@ -20,8 +20,16 @@ export const DEFAULT_MODELS: Record<Provider, string> = {
   lovable: "openai/gpt-5.6-sol",
   openai: "gpt-4.1",
   gemini: "gemini-2.5-flash",
-  openrouter: "openai/gpt-4.1",
+  openrouter: "nvidia/nemotron-3-ultra-550b-a55b:free",
 };
+
+/** Optional server-side fallback keys (set as project secrets). */
+const ENV_KEYS: Partial<Record<Provider, string>> = {
+  openrouter: "OPENROUTER_API_KEY",
+  openai: "OPENAI_API_KEY",
+  gemini: "GEMINI_API_KEY",
+};
+
 
 async function setting(key: string): Promise<string | null> {
   const { data } = await supabaseAdmin.from("site_settings").select("value").eq("key", key).maybeSingle();
@@ -38,6 +46,10 @@ export async function aiRuntime(): Promise<{ provider: Provider; model: string; 
   if (provider !== "lovable") {
     const { data } = await supabaseAdmin.from("job_secrets").select("token").eq("name", KEY_NAME).maybeSingle();
     apiKey = (data as { token: string } | null)?.token ?? "";
+    if (!apiKey) {
+      const envName = ENV_KEYS[provider];
+      apiKey = (envName ? process.env[envName] : "") ?? "";
+    }
     if (!apiKey) throw new Error("لم يتم حفظ مفتاح الـ API الخاص — افتح تبويب المصنع واحفظه");
   }
   if (!apiKey) throw new Error("مفتاح الذكاء الاصطناعي غير مهيّأ");
@@ -53,7 +65,7 @@ export async function readAiSettings() {
   return {
     provider,
     model: (await setting("ai_model")) || DEFAULT_MODELS[provider],
-    hasKey: !!data,
+    hasKey: !!data || !!(ENV_KEYS[provider] && process.env[ENV_KEYS[provider]!]),
     defaults: DEFAULT_MODELS,
   };
 }
