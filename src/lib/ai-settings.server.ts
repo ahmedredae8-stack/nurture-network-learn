@@ -46,6 +46,10 @@ export async function aiRuntime(): Promise<{ provider: Provider; model: string; 
   if (provider !== "lovable") {
     const { data } = await supabaseAdmin.from("job_secrets").select("token").eq("name", KEY_NAME).maybeSingle();
     apiKey = (data as { token: string } | null)?.token ?? "";
+    if (!apiKey) {
+      const envName = ENV_KEYS[provider];
+      apiKey = (envName ? process.env[envName] : "") ?? "";
+    }
     if (!apiKey) throw new Error("لم يتم حفظ مفتاح الـ API الخاص — افتح تبويب المصنع واحفظه");
   }
   if (!apiKey) throw new Error("مفتاح الذكاء الاصطناعي غير مهيّأ");
