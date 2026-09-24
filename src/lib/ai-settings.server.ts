@@ -65,7 +65,7 @@ export async function readAiSettings() {
   return {
     provider,
     model: (await setting("ai_model")) || DEFAULT_MODELS[provider],
-    hasKey: !!data,
+    hasKey: !!data || !!(ENV_KEYS[provider] && process.env[ENV_KEYS[provider]!]),
     defaults: DEFAULT_MODELS,
   };
 }
