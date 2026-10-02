@@ -15,7 +15,8 @@ export type SettingKey =
   | "mascot_landing"
   | "mascot_lesson"
   | "theme_preset"
-  | "theme_primary";
+  | "theme_primary"
+  | "intro_html";
 
 export const SETTING_LABELS: { key: SettingKey; label: string; hint: string }[] = [
   { key: "logo", label: "اللوجو (كل المنصة)", hint: "يظهر بجانب الإشعارات، وفي أعلى وأسفل صفحة الهبوط." },
