@@ -124,7 +124,7 @@ function Thread({ conversationId, emptyText }: { conversationId: string | null; 
           const who = people.data?.get(m.sender_id);
           return (
             <div key={m.id} className={`flex items-end gap-2 ${mine ? "flex-row-reverse" : ""}`}>
-              <AvatarBubble url={who?.avatar_url ?? null} name={who?.display_name ?? "طالب"} size={32} />
+              <AvatarBubble id={who?.avatar_url ?? null} size={32} />
               <div className={`max-w-[75%] rounded-2xl px-3 py-2 text-sm font-bold ${mine ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}>
                 {!mine && <div className="text-[11px] opacity-70 mb-0.5">{who?.display_name ?? "طالب"}</div>}
                 {m.body}
@@ -229,7 +229,7 @@ function DirectChat() {
         <div className="space-y-2">
           {(results.data ?? []).map((m) => (
             <button key={m.id} onClick={() => open(m)} className="w-full flex items-center gap-2 bg-card border-2 border-border rounded-2xl p-3 hover:border-primary text-right">
-              <AvatarBubble url={m.avatar_url} name={m.display_name ?? "طالب"} size={36} />
+              <AvatarBubble id={m.avatar_url} size={36} />
               <span className="font-extrabold">{m.display_name ?? "طالب"}</span>
             </button>
           ))}
@@ -396,7 +396,7 @@ function AdminInbox() {
           onClick={() => openThread(t.id, t.person?.display_name ?? "طالب")}
           className="w-full flex items-center gap-2 bg-card border-2 border-border rounded-2xl p-3 hover:border-primary text-right"
         >
-          <AvatarBubble url={t.person?.avatar_url ?? null} name={t.person?.display_name ?? "طالب"} size={36} />
+          <AvatarBubble id={t.person?.avatar_url ?? null} size={36} />
           <span className="font-extrabold flex-1">{t.person?.display_name ?? "طالب"}</span>
           <span className="text-[10px] font-bold text-muted-foreground">{new Date(t.created_at).toLocaleDateString("ar-EG")}</span>
         </button>
