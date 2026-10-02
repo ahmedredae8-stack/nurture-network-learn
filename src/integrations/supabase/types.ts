@@ -752,6 +752,7 @@ export type Database = {
           hearts: number
           hearts_updated_at: string
           id: string
+          interest: string | null
           last_active_date: string | null
           school_id: string | null
           school_name: string | null
@@ -777,6 +778,7 @@ export type Database = {
           hearts?: number
           hearts_updated_at?: string
           id: string
+          interest?: string | null
           last_active_date?: string | null
           school_id?: string | null
           school_name?: string | null
@@ -802,6 +804,7 @@ export type Database = {
           hearts?: number
           hearts_updated_at?: string
           id?: string
+          interest?: string | null
           last_active_date?: string | null
           school_id?: string | null
           school_name?: string | null
