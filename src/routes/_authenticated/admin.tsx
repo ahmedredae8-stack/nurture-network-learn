@@ -14,6 +14,8 @@ import { UnitBuilder } from "@/components/admin/UnitBuilder";
 import { ContentFactory } from "@/components/admin/ContentFactory";
 import { SchoolsPanel } from "@/components/admin/SchoolsPanel";
 import { AiKeyPanel } from "@/components/admin/AiKeyPanel";
+import { ContentPorter } from "@/components/admin/ContentPorter";
+import { FileJson } from "lucide-react";
 import { MASCOT_MOODS } from "@/lib/mascotMoods";
 import { uploadFile } from "@/lib/upload";
 import { toast } from "sonner";
@@ -41,7 +43,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
   component: AdminPage,
 });
 
-type Tab = "students" | "courses" | "lessons" | "characters" | "projects" | "notify" | "branding" | "factory" | "schools" | "aikey";
+type Tab = "students" | "courses" | "lessons" | "characters" | "projects" | "notify" | "branding" | "factory" | "schools" | "aikey" | "porter";
 
 function AdminPage() {
   const { data: isAdmin, isLoading } = useIsAdmin();
@@ -84,6 +86,7 @@ function AdminPage() {
           <TabBtn active={tab === "factory"} onClick={() => setTab("factory")} icon={<Factory className="w-4 h-4" />} label="المصنع" />
           <TabBtn active={tab === "schools"} onClick={() => setTab("schools")} icon={<School className="w-4 h-4" />} label="المدارس" />
           <TabBtn active={tab === "aikey"} onClick={() => setTab("aikey")} icon={<KeyRound className="w-4 h-4" />} label="مفتاح الـAI" />
+          <TabBtn active={tab === "porter"} onClick={() => setTab("porter")} icon={<FileJson className="w-4 h-4" />} label="استيراد/تصدير" />
         </div>
 
         {tab === "students" && <StudentsPanel />}
@@ -96,6 +99,7 @@ function AdminPage() {
         {tab === "factory" && <ContentFactory />}
         {tab === "schools" && <SchoolsPanel />}
         {tab === "aikey" && <AiKeyPanel />}
+        {tab === "porter" && <ContentPorter />}
       </main>
       <BottomNav />
       {lesson && <LessonEditor lessonId={lesson} onClose={() => navigate({ to: "/admin", search: {} })} />}
