@@ -450,6 +450,32 @@ export type Database = {
           },
         ]
       }
+      forum_thread_views: {
+        Row: {
+          thread_id: string
+          user_id: string
+          viewed_at: string
+        }
+        Insert: {
+          thread_id: string
+          user_id: string
+          viewed_at?: string
+        }
+        Update: {
+          thread_id?: string
+          user_id?: string
+          viewed_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "forum_thread_views_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "forum_threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       forum_threads: {
         Row: {
           attachments: Json
@@ -754,6 +780,7 @@ export type Database = {
           id: string
           interest: string | null
           last_active_date: string | null
+          last_course_id: string | null
           school_id: string | null
           school_name: string | null
           status: Database["public"]["Enums"]["account_status"]
@@ -780,6 +807,7 @@ export type Database = {
           id: string
           interest?: string | null
           last_active_date?: string | null
+          last_course_id?: string | null
           school_id?: string | null
           school_name?: string | null
           status?: Database["public"]["Enums"]["account_status"]
@@ -806,6 +834,7 @@ export type Database = {
           id?: string
           interest?: string | null
           last_active_date?: string | null
+          last_course_id?: string | null
           school_id?: string | null
           school_name?: string | null
           status?: Database["public"]["Enums"]["account_status"]
@@ -830,6 +859,13 @@ export type Database = {
             columns: ["governorate_id"]
             isOneToOne: false
             referencedRelation: "governorates"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profiles_last_course_id_fkey"
+            columns: ["last_course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
             referencedColumns: ["id"]
           },
           {
