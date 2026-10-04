@@ -6,9 +6,9 @@ import { useSiteSettings } from "@/lib/siteSettings";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "nilex — ابدأ رحلتك مع نيلو" },
-      { name: "description", content: "مقدمة تفاعلية مع نيلو: اكتب اسمك، أنشئ حسابك أو سجّل دخولك، واختر مجالك لنرتّب لك مسار التعلّم." },
-      { property: "og:title", content: "nilex — ابدأ رحلتك مع نيلو" },
+      { title: "kodo — ابدأ رحلتك مع كودو" },
+      { name: "description", content: "مقدمة تفاعلية مع كودو: اكتب اسمك، أنشئ حسابك أو سجّل دخولك، واختر مجالك لنرتّب لك مسار التعلّم." },
+      { property: "og:title", content: "kodo — ابدأ رحلتك مع كودو" },
       { property: "og:description", content: "مقدمة تفاعلية لإنشاء حسابك واختيار مجالك في دقيقة." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/auth")({
   component: IntroPage,
 });
 
-type Req = { __nilexReq: string; type: string; data: Record<string, string> };
+type Req = { __kodoReq: string; type: string; data: Record<string, string> };
 
 function IntroPage() {
   const navigate = useNavigate();
@@ -77,11 +77,11 @@ function IntroPage() {
 
     function onMsg(e: MessageEvent) {
       const msg = e.data as Req;
-      if (!msg || typeof msg !== "object" || !msg.__nilexReq) return;
+      if (!msg || typeof msg !== "object" || !msg.__kodoReq) return;
       if (e.source !== frame.current?.contentWindow) return;
       handle(msg.type, msg.data ?? {})
         .catch((err) => ({ ok: false, error: err instanceof Error ? err.message : "حدث خطأ" }))
-        .then((r) => (e.source as Window).postMessage({ __nilex: msg.__nilexReq, ...r }, "*"));
+        .then((r) => (e.source as Window).postMessage({ __kodo: msg.__kodoReq, ...r }, "*"));
     }
     window.addEventListener("message", onMsg);
     return () => window.removeEventListener("message", onMsg);
@@ -92,7 +92,7 @@ function IntroPage() {
       {!isLoading && (
         <iframe
           ref={frame}
-          title="مقدمة nilex"
+          title="مقدمة kodo"
           className="w-full h-full border-0"
           {...(custom ? { srcDoc: custom } : { src: "/intro/default.html" })}
         />

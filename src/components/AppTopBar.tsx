@@ -18,7 +18,7 @@ export function AppTopBar() {
       <div className="mx-auto max-w-2xl px-4 py-3 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <NotificationsButton />
-          <Link to="/" aria-label="nilex">
+          <Link to="/" aria-label="kodo">
             <NilexLogo className="h-11 sm:h-12 drop-shadow-[0_2px_6px_rgba(0,0,0,0.12)]" />
           </Link>
         </div>

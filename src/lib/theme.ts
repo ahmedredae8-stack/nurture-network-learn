@@ -98,7 +98,7 @@ export const THEME_PRESETS: { id: PresetId; label: string; swatch: string; vars:
   {
     // Nilo — matches the mascot: cyan-blue ibis feathers + orange beak accent
     id: "nilo",
-    label: "نيلو",
+    label: "كودو",
     swatch: "#2bb6e8",
     vars: {
       "--background": "oklch(0.99 0.012 225)",

@@ -340,7 +340,7 @@ function StudentAdminThread({ me }: { me: string | null }) {
 
   return (
     <div className="space-y-2">
-      <p className="text-[11px] font-bold text-muted-foreground">رسالتك تصل لإدارة nilex مباشرة، والرد يظهر هنا.</p>
+      <p className="text-[11px] font-bold text-muted-foreground">رسالتك تصل لإدارة kodo مباشرة، والرد يظهر هنا.</p>
       <Thread conversationId={conversationId} emptyText="اكتب للإدارة" />
     </div>
   );

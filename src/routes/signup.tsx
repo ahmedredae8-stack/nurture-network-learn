@@ -11,10 +11,10 @@ import cloud from "@/assets/cloud.png";
 export const Route = createFileRoute("/signup")({
   head: () => ({
     meta: [
-      { title: "إنشاء حساب — nilex" },
-      { name: "description", content: "سجّل في nilex بخطوات بسيطة: اسمك، محافظتك، مدرستك، ثم بريدك وكلمة المرور." },
-      { property: "og:title", content: "إنشاء حساب — nilex" },
-      { property: "og:description", content: "خطوات سريعة ونيلو يمشي معك خطوة بخطوة." },
+      { title: "إنشاء حساب — kodo" },
+      { name: "description", content: "سجّل في kodo بخطوات بسيطة: اسمك، محافظتك، مدرستك، ثم بريدك وكلمة المرور." },
+      { property: "og:title", content: "إنشاء حساب — kodo" },
+      { property: "og:description", content: "خطوات سريعة وكودو يمشي معك خطوة بخطوة." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -27,7 +27,7 @@ type Row = { id: string; name: string };
 const inp = "w-full px-4 py-3 rounded-xl border-2 border-input bg-background focus:border-primary outline-none font-bold";
 
 const LINES = [
-  "أهلاً! أنا نيلو 🐦 قوللي اسمك الثلاثي الأول.",
+  "أهلاً! أنا كودو 🐦 قوللي اسمك الثلاثي الأول.",
   "جميل! أنت من أي محافظة؟",
   "تمام… واختر المركز أو الإدارة التعليمية.",
   "دوّر على مدرستك، ولو مش موجودة اكتب اسمها وأنا أضيفها.",

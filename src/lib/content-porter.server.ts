@@ -157,7 +157,7 @@ export async function exportContent(args: { courseId: string; unitNumber?: numbe
 
   return {
     _instructions_for_ai:
-      "هذا ملف محتوى منصة nilex. عدّل أو أضف دروسًا ورسائل داخل units[].lessons[].steps[] والتزم بالقواعد: " +
+      "هذا ملف محتوى منصة kodo. عدّل أو أضف دروسًا ورسائل داخل units[].lessons[].steps[] والتزم بالقواعد: " +
       "كل درس من 15 إلى 20 رسالة مترابطة بشرح مبسط وممتع وفيه معلومة جديدة، " +
       "واستخدم أسماء الشخصيات المتاحة أدناه في الحقل character، والمشاعر المتاحة في الحقل mood. " +
       "لا تحذف الحقل id من الدروس الموجودة حتى لا تُنشأ نسخ مكرّرة.",

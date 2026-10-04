@@ -71,7 +71,7 @@ function claim(lessonId: string, key: string, stepId: string) {
 
 /** Opens (or re-focuses) the one window that belongs to this site key. */
 function openSiteWindow(key: string, url: string) {
-  const name = `nilex_site_${cssSafe(key)}`;
+  const name = `kodo_site_${cssSafe(key)}`;
   const existing = windows.get(key);
   if (existing && !existing.closed) {
     try {

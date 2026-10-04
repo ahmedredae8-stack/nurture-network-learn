@@ -13,10 +13,10 @@ import { ChatCenter } from "@/components/ChatCenter";
 export const Route = createFileRoute("/_authenticated/projects")({
   head: () => ({
     meta: [
-      { title: "المشاريع — nilex" },
-      { name: "description", content: "قدّم فكرتك، شارك في تمويل مشاريع، وتواصل مع رواد nilex." },
-      { property: "og:title", content: "المشاريع — nilex" },
-      { property: "og:description", content: "من الفكرة إلى التمويل داخل مجتمع nilex." },
+      { title: "المشاريع — kodo" },
+      { name: "description", content: "قدّم فكرتك، شارك في تمويل مشاريع، وتواصل مع رواد kodo." },
+      { property: "og:title", content: "المشاريع — kodo" },
+      { property: "og:description", content: "من الفكرة إلى التمويل داخل مجتمع kodo." },
     ],
   }),
   component: ProjectsPage,
