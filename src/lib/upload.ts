@@ -13,9 +13,10 @@ export type UploadedFile = {
 /**
  * Upload a file to a private bucket and return a long-lived signed URL.
  */
-export async function uploadFile(bucket: string, file: File, prefix = ""): Promise<UploadedFile> {
-  if (file.size > MAX_UPLOAD_BYTES) {
-    throw new Error("حجم الملف كبير (الحد الأقصى 5 ميجابايت)");
+export async function uploadFile(bucket: string, file: File, prefix = "", maxBytes = MAX_UPLOAD_BYTES): Promise<UploadedFile> {
+  if (file.size > maxBytes) {
+    const maxMegabytes = Math.round(maxBytes / (1024 * 1024));
+    throw new Error(`حجم الملف كبير (الحد الأقصى ${maxMegabytes} ميجابايت)`);
   }
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) throw new Error("سجّل دخولك أولاً");
