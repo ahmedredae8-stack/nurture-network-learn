@@ -10,7 +10,7 @@ export function BrandMascot({
   slot = "mascot",
   className = "",
   size = 64,
-  alt = "نيلو",
+  alt = "كودو",
   says,
   animate = true,
 }: {

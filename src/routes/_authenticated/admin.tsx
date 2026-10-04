@@ -28,10 +28,10 @@ import {
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
     meta: [
-      { title: "لوحة الأدمن — nilex" },
+      { title: "لوحة الأدمن — kodo" },
       { name: "description", content: "إدارة الطلاب والدروس والمشاريع والشخصيات والإشعارات." },
-      { property: "og:title", content: "لوحة الأدمن — nilex" },
-      { property: "og:description", content: "تحكم كامل بمنصة nilex." },
+      { property: "og:title", content: "لوحة الأدمن — kodo" },
+      { property: "og:description", content: "تحكم كامل بمنصة kodo." },
     ],
   }),
   validateSearch: (search: Record<string, unknown>): { lesson?: string } =>

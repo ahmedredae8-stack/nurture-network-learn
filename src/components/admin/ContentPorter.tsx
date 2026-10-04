@@ -72,7 +72,7 @@ export function ContentPorter() {
         const blob = new Blob([text], { type: "application/json" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
-        a.download = `nilex-${bundle.course.slug ?? "course"}${unitNumber != null ? `-unit${unitNumber}` : ""}.json`;
+        a.download = `kodo-${bundle.course.slug ?? "course"}${unitNumber != null ? `-unit${unitNumber}` : ""}.json`;
         a.click();
         URL.revokeObjectURL(a.href);
         toast.success("تم تنزيل الملف");

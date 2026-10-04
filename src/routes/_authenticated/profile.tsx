@@ -12,7 +12,7 @@ import { useQueryClient } from "@tanstack/react-query";
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({
     meta: [
-      { title: "الملف الشخصي — nilex" },
+      { title: "الملف الشخصي — kodo" },
       { name: "description", content: "غيّر صورتك الرمزية وتابع تقدمك." },
     ],
   }),

@@ -8,12 +8,12 @@ export function NilexLogo({ className = "h-10", withText = true }: { className?:
     <span translate="no" className={`notranslate inline-flex items-center gap-2 ${className}`}>
       <img
         src={src}
-        alt="nilex"
+        alt="kodo"
         className="h-full w-auto aspect-square rounded-2xl object-cover shadow-sm select-none"
         draggable={false}
       />
       {withText && (
-        <span className="text-xl font-extrabold tracking-tight text-primary lowercase leading-none">nilex</span>
+        <span className="text-xl font-extrabold tracking-tight text-primary lowercase leading-none">kodo</span>
       )}
     </span>
   );

@@ -10,10 +10,10 @@ import cloud from "@/assets/cloud.png";
 export const Route = createFileRoute("/signin")({
   head: () => ({
     meta: [
-      { title: "تسجيل الدخول — nilex" },
-      { name: "description", content: "ادخل على حسابك في nilex وكمّل مسار تعلّم الذكاء الاصطناعي من حيث توقفت." },
-      { property: "og:title", content: "تسجيل الدخول — nilex" },
-      { property: "og:description", content: "كمّل دروسك ونقاطك وشعلتك اليومية في nilex." },
+      { title: "تسجيل الدخول — kodo" },
+      { name: "description", content: "ادخل على حسابك في kodo وكمّل مسار تعلّم الذكاء الاصطناعي من حيث توقفت." },
+      { property: "og:title", content: "تسجيل الدخول — kodo" },
+      { property: "og:description", content: "كمّل دروسك ونقاطك وشعلتك اليومية في kodo." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

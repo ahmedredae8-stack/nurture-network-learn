@@ -20,9 +20,9 @@ import { Check, ChevronUp, Loader2, Target, Sparkles, X, Trophy, Heart } from "l
 export const Route = createFileRoute("/_authenticated/lesson/$lessonId")({
   head: () => ({
     meta: [
-      { title: "الدرس — nilex" },
-      { name: "description", content: "درس تفاعلي بأسلوب المحادثة على منصة nilex." },
-      { property: "og:title", content: "الدرس — nilex" },
+      { title: "الدرس — kodo" },
+      { name: "description", content: "درس تفاعلي بأسلوب المحادثة على منصة kodo." },
+      { property: "og:title", content: "الدرس — kodo" },
       { property: "og:description", content: "تعلّم أدوات الذكاء الاصطناعي خطوة بخطوة." },
     ],
   }),

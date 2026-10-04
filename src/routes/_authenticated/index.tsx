@@ -14,9 +14,9 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/_authenticated/")({
   head: () => ({
     meta: [
-      { title: "nilex — تعلّم أدوات الذكاء الاصطناعي" },
+      { title: "kodo — تعلّم أدوات الذكاء الاصطناعي" },
       { name: "description", content: "دروس تفاعلية قصيرة لإتقان أدوات الذكاء الاصطناعي خطوة بخطوة." },
-      { property: "og:title", content: "nilex — تعلّم أدوات الذكاء الاصطناعي" },
+      { property: "og:title", content: "kodo — تعلّم أدوات الذكاء الاصطناعي" },
       { property: "og:description", content: "خارطة تعلّم يومية لأدوات الذكاء الاصطناعي." },
     ],
   }),
@@ -174,12 +174,12 @@ function MascotPanel() {
     <div className="mx-4 mt-4 mb-2 rounded-3xl border-2 border-border bg-gradient-to-l from-primary/10 via-card to-card p-4 pt-2 flex items-end gap-4 shadow-sm overflow-hidden">
       <BrandMascot
         slot="mascot_home"
-        alt="نيلو المساعد"
+        alt="كودو المساعد"
         size={132}
         className="w-28 h-28 sm:w-36 sm:h-36 shrink-0 object-contain"
       />
       <div className="flex-1 pb-2">
-        <div className="text-base font-extrabold leading-6">أهلاً {profile?.display_name ?? ""}! أنا نيلو 🪶</div>
+        <div className="text-base font-extrabold leading-6">أهلاً {profile?.display_name ?? ""}! أنا كودو 🪶</div>
         <div className="text-xs font-bold text-muted-foreground mt-1 leading-5">أكمل درسك اليومي واحصل على +5 جواهر.</div>
       </div>
     </div>

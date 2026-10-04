@@ -13,9 +13,9 @@ import cloud from "@/assets/cloud.png";
 export const Route = createFileRoute("/_authenticated/courses")({
   head: () => ({
     meta: [
-      { title: "الكورسات — nilex" },
-      { name: "description", content: "كل عوالم nilex: أدوات الذكاء الاصطناعي مجاناً، وكورسات مميزة للتصميم والبرمجة وبناء المنتجات." },
-      { property: "og:title", content: "الكورسات — nilex" },
+      { title: "الكورسات — kodo" },
+      { name: "description", content: "كل عوالم kodo: أدوات الذكاء الاصطناعي مجاناً، وكورسات مميزة للتصميم والبرمجة وبناء المنتجات." },
+      { property: "og:title", content: "الكورسات — kodo" },
       { property: "og:description", content: "اختر عالمك التالي: تصميم، برمجة، منتجات حقيقية." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
