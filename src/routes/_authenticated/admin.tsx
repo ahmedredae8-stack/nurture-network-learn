@@ -15,6 +15,8 @@ import { ContentFactory } from "@/components/admin/ContentFactory";
 import { SchoolsPanel } from "@/components/admin/SchoolsPanel";
 import { AiKeyPanel } from "@/components/admin/AiKeyPanel";
 import { ContentPorter } from "@/components/admin/ContentPorter";
+import { CourseMediaPanel } from "@/components/admin/CourseMediaPanel";
+import { ProjectAdminThread } from "@/components/ProjectAdminThread";
 import { FileJson } from "lucide-react";
 import { MASCOT_MOODS } from "@/lib/mascotMoods";
 import { uploadFile } from "@/lib/upload";
@@ -43,7 +45,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
   component: AdminPage,
 });
 
-type Tab = "students" | "courses" | "lessons" | "characters" | "projects" | "notify" | "branding" | "factory" | "schools" | "aikey" | "porter";
+type Tab = "students" | "courses" | "lessons" | "characters" | "projects" | "notify" | "branding" | "factory" | "schools" | "aikey" | "porter" | "media";
 
 function AdminPage() {
   const { data: isAdmin, isLoading } = useIsAdmin();
@@ -87,6 +89,7 @@ function AdminPage() {
           <TabBtn active={tab === "schools"} onClick={() => setTab("schools")} icon={<School className="w-4 h-4" />} label="المدارس" />
           <TabBtn active={tab === "aikey"} onClick={() => setTab("aikey")} icon={<KeyRound className="w-4 h-4" />} label="مفتاح الـAI" />
           <TabBtn active={tab === "porter"} onClick={() => setTab("porter")} icon={<FileJson className="w-4 h-4" />} label="استيراد/تصدير" />
+          <TabBtn active={tab === "media"} onClick={() => setTab("media")} icon={<ImageIcon className="w-4 h-4" />} label="وسائط الكورسات" />
         </div>
 
         {tab === "students" && <StudentsPanel />}
@@ -100,6 +103,7 @@ function AdminPage() {
         {tab === "schools" && <SchoolsPanel />}
         {tab === "aikey" && <AiKeyPanel />}
         {tab === "porter" && <ContentPorter />}
+        {tab === "media" && <CourseMediaPanel />}
       </main>
       <BottomNav />
       {lesson && <LessonEditor lessonId={lesson} onClose={() => navigate({ to: "/admin", search: {} })} />}
@@ -476,7 +480,7 @@ function ProjectsPanel() {
   const q = useQuery({
     queryKey: ["admin-projects"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("projects").select("id,title,stage,target_amount,raised_amount,platform_share,owner_share,owner_id,created_at,public_slug").order("created_at", { ascending: false });
+      const { data, error } = await supabase.from("projects").select("id,title,stage,target_amount,raised_amount,platform_share,owner_share,owner_id,created_at").order("created_at", { ascending: false });
       if (error) throw error;
       return data;
     },
@@ -492,13 +496,6 @@ function ProjectsPanel() {
     const { error } = await supabase.from("projects").update({ owner_share: ownerShare, platform_share: platform }).eq("id", id);
     if (error) return toast.error(error.message);
     toast.success("تم حفظ النسبة");
-    qc.invalidateQueries({ queryKey: ["admin-projects"] });
-  }
-  async function makeLink(id: string, title: string) {
-    const slug = `${title.trim().replace(/\s+/g, "-").slice(0, 24)}-${Math.random().toString(36).slice(2, 7)}`;
-    const { error } = await supabase.from("projects").update({ public_slug: slug }).eq("id", id);
-    if (error) return toast.error(error.message);
-    toast.success("تم إنشاء رابط عام");
     qc.invalidateQueries({ queryKey: ["admin-projects"] });
   }
   async function del(id: string) {
@@ -528,11 +525,8 @@ function ProjectsPanel() {
               <option value="rejected">مرفوض</option>
             </select>
             <ShareEditor initial={p.owner_share ?? 80} onSave={(v) => setShare(p.id, v)} />
-            <MessageOwner projectId={p.id} />
           </div>
-          <button onClick={() => makeLink(p.id, p.title)} className="text-[11px] font-extrabold text-primary">
-            {p.public_slug ? `الرابط العام: /p/${p.public_slug} — تجديد` : "إنشاء رابط عام للمشروع"}
-          </button>
+          <ProjectAdminThread projectId={p.id} compact asAdmin />
         </li>
       ))}
     </ul>

@@ -16,10 +16,12 @@ export type SettingKey =
   | "mascot_lesson"
   | "theme_preset"
   | "theme_primary"
-  | "intro_html";
+  | "intro_html"
+  | "logo_mode"
+  | "logo_text"
+  | "logo_svg";
 
 export const SETTING_LABELS: { key: SettingKey; label: string; hint: string }[] = [
-  { key: "logo", label: "اللوجو (كل المنصة)", hint: "يظهر بجانب الإشعارات، وفي أعلى وأسفل صفحة الهبوط." },
   { key: "mascot", label: "الروبوت (الافتراضي)", hint: "يُستخدم في أي مكان لم تحدّد له صورة خاصة." },
   { key: "mascot_home", label: "روبوت الصفحة الرئيسية", hint: "الصورة أعلى مسار التعلّم." },
   { key: "mascot_courses", label: "روبوت صفحة الكورسات", hint: "الصورة في ترويسة الكورسات." },

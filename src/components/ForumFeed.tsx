@@ -1,14 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { AvatarBubble } from "@/components/AvatarBubble";
 import { uploadFile, isImage, type UploadedFile } from "@/lib/upload";
 import { toast } from "sonner";
-import { Heart, MessageCircle, Share2, Image as ImageIcon, Loader2, Plus, Send, Paperclip, X } from "lucide-react";
+import { Heart, MessageCircle, Image as ImageIcon, Loader2, Plus, Send, Paperclip, X } from "lucide-react";
 
 type Author = { id: string; display_name: string | null; username: string | null; avatar_url: string | null };
 
-const EMOJIS = ["❤️", "👍", "😂", "🤯", "🔥"];
+const EMOJIS = ["👍", "😂", "🤯", "🔥", "❤️"];
+const EMOJI_LABEL: Record<string, string> = { "👍": "إعجاب", "😂": "ضحك", "🤯": "دهشة", "🔥": "نار", "❤️": "قلب" };
 
 async function fetchAuthors(ids: string[]) {
   if (!ids.length) return new Map<string, Author>();
@@ -130,6 +131,26 @@ function ThreadCard({ thread }: { thread: Record<string, unknown> & { author?: A
     },
   });
 
+  const stats = useQuery({
+    queryKey: ["thread-stats", id],
+    queryFn: async () => {
+      const [c, v] = await Promise.all([
+        supabase.from("forum_posts").select("id", { count: "exact", head: true }).eq("thread_id", id),
+        supabase.from("forum_thread_views").select("user_id", { count: "exact", head: true }).eq("thread_id", id),
+      ]);
+      return { comments: c.count ?? 0, views: v.count ?? 0 };
+    },
+  });
+
+  useEffect(() => {
+    void (async () => {
+      const { data: auth } = await supabase.auth.getUser();
+      if (!auth.user) return;
+      const { error } = await supabase.from("forum_thread_views").insert({ thread_id: id, user_id: auth.user.id });
+      if (!error) qc.invalidateQueries({ queryKey: ["thread-stats", id] });
+    })();
+  }, [id, qc]);
+
   const comments = useQuery({
     queryKey: ["thread-comments", id],
     enabled: openComments,
@@ -141,6 +162,8 @@ function ThreadCard({ thread }: { thread: Record<string, unknown> & { author?: A
     },
   });
 
+  const [me, setMe] = useState<string | null>(null);
+  useEffect(() => { supabase.auth.getUser().then(({ data }) => setMe(data.user?.id ?? null)); }, []);
   const [comment, setComment] = useState("");
   const [sending, setSending] = useState(false);
 
@@ -151,7 +174,8 @@ function ThreadCard({ thread }: { thread: Record<string, unknown> & { author?: A
     if (mine?.emoji === emoji) {
       await supabase.from("forum_reactions").delete().eq("thread_id", id).eq("user_id", auth.user.id);
     } else {
-      await supabase.from("forum_reactions").upsert({ thread_id: id, user_id: auth.user.id, emoji }, { onConflict: "thread_id,user_id" });
+      if (mine) await supabase.from("forum_reactions").delete().eq("thread_id", id).eq("user_id", auth.user.id);
+      await supabase.from("forum_reactions").insert({ thread_id: id, user_id: auth.user.id, emoji });
     }
     qc.invalidateQueries({ queryKey: ["thread-reactions", id] });
   }
@@ -165,17 +189,13 @@ function ThreadCard({ thread }: { thread: Record<string, unknown> & { author?: A
       if (error) throw error;
       setComment("");
       qc.invalidateQueries({ queryKey: ["thread-comments", id] });
+      qc.invalidateQueries({ queryKey: ["thread-stats", id] });
     } catch (e) { toast.error(e instanceof Error ? e.message : "فشل"); } finally { setSending(false); }
-  }
-
-  function share() {
-    const url = `${window.location.origin}/projects#thread-${id}`;
-    navigator.clipboard?.writeText(url);
-    toast.success("تم نسخ رابط المنشور");
   }
 
   const counts = EMOJIS.map((e) => ({ e, n: (reactions.data ?? []).filter((r) => r.emoji === e).length })).filter((x) => x.n > 0);
   const files = attachmentsOf(thread["attachments"]);
+  const myEmoji = reactions.data?.find((r) => r.user_id === me)?.emoji;
 
   return (
     <li id={`thread-${id}`} className="bg-card border-2 border-border rounded-2xl p-4">
@@ -190,21 +210,24 @@ function ThreadCard({ thread }: { thread: Record<string, unknown> & { author?: A
       {thread["body"] ? <p className="text-sm text-muted-foreground mt-1 whitespace-pre-wrap">{String(thread["body"])}</p> : null}
       <div className="mt-2"><AttachmentList files={files} /></div>
 
-      {counts.length > 0 && (
-        <div className="flex items-center gap-1 mt-2 text-xs font-extrabold text-muted-foreground">
-          {counts.map((c) => <span key={c.e}>{c.e} {c.n}</span>)}
-        </div>
-      )}
+      <div className="flex items-center justify-between mt-2 text-xs font-extrabold text-muted-foreground">
+        <span className="flex items-center gap-1">
+          {counts.length ? counts.map((c) => <span key={c.e}>{c.e}</span>) : <Heart className="w-3.5 h-3.5" />}
+          {(reactions.data ?? []).length}
+        </span>
+        <span>{stats.data?.comments ?? 0} تعليق • {stats.data?.views ?? 0} مشاهدة</span>
+      </div>
 
-      <div className="flex items-center justify-between mt-3 pt-2 border-t border-border text-xs font-extrabold text-muted-foreground">
+      <div className="flex items-center justify-around mt-2 pt-2 border-t border-border text-xs font-extrabold text-muted-foreground">
         <div className="relative group">
-          <button onClick={() => react("❤️")} className="flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-secondary"><Heart className="w-4 h-4" /> إعجاب</button>
-          <div className="absolute bottom-full mb-1 hidden group-hover:flex bg-card border-2 border-border rounded-full px-2 py-1 gap-1 shadow-lg z-10">
-            {EMOJIS.map((e) => <button key={e} onClick={() => react(e)} className="text-lg hover:scale-125 transition">{e}</button>)}
+          <button onClick={() => react(myEmoji ?? "❤️")} className={`flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-secondary ${myEmoji ? "text-primary" : ""}`}>
+            {myEmoji ? <span className="text-base">{myEmoji}</span> : <Heart className="w-4 h-4" />} {myEmoji ? EMOJI_LABEL[myEmoji] : "إعجاب"}
+          </button>
+          <div className="absolute bottom-full mb-1 hidden group-hover:flex group-focus-within:flex bg-card border-2 border-border rounded-full px-2 py-1 gap-1 shadow-lg z-10">
+            {EMOJIS.map((e) => <button key={e} onClick={() => react(e)} title={EMOJI_LABEL[e]} className="text-lg hover:scale-125 transition">{e}</button>)}
           </div>
         </div>
-        <button onClick={() => setOpenComments((v) => !v)} className="flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-secondary"><MessageCircle className="w-4 h-4" /> تعليق</button>
-        <button onClick={share} className="flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-secondary"><Share2 className="w-4 h-4" /> مشاركة</button>
+        <button onClick={() => setOpenComments((v) => !v)} className="flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-secondary"><MessageCircle className="w-4 h-4" /> تعليق ({stats.data?.comments ?? 0})</button>
       </div>
 
       {openComments && (

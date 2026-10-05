@@ -6,7 +6,7 @@ import { toast } from "sonner";
 
 type ProjectMessage = { id: string; sender_id: string; body: string; from_admin: boolean; created_at: string };
 
-export function ProjectAdminThread({ projectId, compact = false }: { projectId: string; compact?: boolean }) {
+export function ProjectAdminThread({ projectId, compact = false, asAdmin = false }: { projectId: string; compact?: boolean; asAdmin?: boolean }) {
   const qc = useQueryClient();
   const [open, setOpen] = useState(!compact);
   const [body, setBody] = useState("");
@@ -28,7 +28,7 @@ export function ProjectAdminThread({ projectId, compact = false }: { projectId: 
     try {
       const { data } = await supabase.auth.getUser();
       if (!data.user) throw new Error("سجّل دخولك أولاً");
-      const { error } = await supabase.from("admin_messages").insert({ project_id: projectId, sender_id: data.user.id, body: text.slice(0, 2000), from_admin: false });
+      const { error } = await supabase.from("admin_messages").insert({ project_id: projectId, sender_id: data.user.id, body: text.slice(0, 2000), from_admin: asAdmin });
       if (error) throw error;
       setBody("");
       await qc.invalidateQueries({ queryKey: ["project-admin-messages", projectId] });

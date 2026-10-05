@@ -255,14 +255,36 @@ function Home_() {
     },
   });
 
+  // The learner's own last course wins over the admin's default.
+  const lastCourseQ = useQuery({
+    queryKey: ["last-course-id"],
+    queryFn: async () => {
+      const { data: auth } = await supabase.auth.getUser();
+      if (!auth.user) return null;
+      const { data } = await supabase.from("profiles").select("last_course_id").eq("id", auth.user.id).maybeSingle();
+      return data?.last_course_id ?? null;
+    },
+  });
+
   const activeCourse = useMemo(
     () =>
       courses.find((c) => c.slug === courseSlug) ??
+      courses.find((c) => c.id === lastCourseQ.data) ??
       courses.find((c) => c.id === featuredQ.data) ??
       courses.find((c) => !c.coming_soon) ??
       courses[0],
-    [courses, courseSlug, featuredQ.data],
+    [courses, courseSlug, lastCourseQ.data, featuredQ.data],
   );
+
+  // Remember the course the learner explicitly opened.
+  useEffect(() => {
+    if (!courseSlug || !activeCourse || activeCourse.id === lastCourseQ.data || lastCourseQ.isLoading) return;
+    void (async () => {
+      const { data: auth } = await supabase.auth.getUser();
+      if (!auth.user) return;
+      await supabase.from("profiles").update({ last_course_id: activeCourse.id }).eq("id", auth.user.id);
+    })();
+  }, [courseSlug, activeCourse, lastCourseQ.data, lastCourseQ.isLoading]);
 
   const lessons = useMemo(
     () =>
