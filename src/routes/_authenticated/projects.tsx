@@ -6,7 +6,8 @@ import { BottomNav } from "@/components/BottomNav";
 import { AppTopBar } from "@/components/AppTopBar";
 import { AvatarBubble } from "@/components/AvatarBubble";
 import { useProfile } from "@/lib/useProfile";
-import { Lightbulb, Coins, CheckCircle2, Users, Send, Loader2, Plus, MessageCircle, ExternalLink } from "lucide-react";
+import { Lightbulb, Coins, CheckCircle2, Users, Send, Loader2, Plus, MessageCircle } from "lucide-react";
+import { ProjectAdminThread } from "@/components/ProjectAdminThread";
 import { toast } from "sonner";
 import { ChatCenter } from "@/components/ChatCenter";
 
@@ -128,12 +129,15 @@ function SubmitIdea() {
         {my.data?.length === 0 && <p className="text-sm text-muted-foreground">لم ترسل أي فكرة بعد.</p>}
         <ul className="space-y-2">
           {my.data?.map((p) => (
-            <li key={p.id} className="bg-card border-2 border-border rounded-xl p-3 flex items-center justify-between">
-              <div>
-                <div className="font-extrabold text-sm">{p.title}</div>
-                <div className="text-[11px] text-muted-foreground font-bold">{stageLabel(p.stage)} • هدف {p.target_amount ?? 0} ج.م</div>
+            <li key={p.id} className="bg-card border-2 border-border rounded-xl p-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="font-extrabold text-sm">{p.title}</div>
+                  <div className="text-[11px] text-muted-foreground font-bold">{stageLabel(p.stage)} • هدف {p.target_amount ?? 0} ج.م</div>
+                </div>
+                <StageBadge stage={p.stage} />
               </div>
-              <StageBadge stage={p.stage} />
+              <div className="mt-2"><ProjectAdminThread projectId={p.id} compact /></div>
             </li>
           ))}
         </ul>
@@ -191,11 +195,6 @@ function ProjectList({ query, showInvest, emptyLabel }: { query: ReturnType<type
             </div>
             <div className="flex gap-2 mt-3">
               {showInvest && <InvestButton projectId={p.id} />}
-              {p.public_slug && (
-                <a href={`/p/${p.public_slug}`} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-xs font-extrabold text-primary hover:underline">
-                  <ExternalLink className="w-4 h-4" /> رابط عام
-                </a>
-              )}
             </div>
           </li>
         );
