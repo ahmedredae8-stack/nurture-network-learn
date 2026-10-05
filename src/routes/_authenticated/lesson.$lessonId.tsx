@@ -197,8 +197,10 @@ function LessonPlayer() {
           streak: s.streak,
           streak_freeze: s.streak_freeze,
           last_active_date: new Date().toISOString().slice(0, 10),
+          ...(lessonQ.data?.course_id ? { last_course_id: lessonQ.data.course_id } : {}),
         })
         .eq("id", profile.id);
+      qc.invalidateQueries({ queryKey: ["last-course-id"] });
       qc.invalidateQueries({ queryKey: ["profile"] });
       qc.invalidateQueries({ queryKey: ["my-progress"] });
       toast.success(s.changed ? `أحسنت! +${xp} XP و🔥 ${s.streak} أيام` : `أحسنت! +${xp} XP 🎉`);
