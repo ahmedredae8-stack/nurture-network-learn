@@ -1,4 +1,5 @@
-import { resolveAvatar } from "@/lib/avatars";
+import { useEffect, useState } from "react";
+import { AVATARS, resolveAvatar } from "@/lib/avatars";
 
 export function AvatarBubble({
   id,
@@ -10,6 +11,8 @@ export function AvatarBubble({
   ring?: boolean;
 }) {
   const a = resolveAvatar(id);
+  const [src, setSrc] = useState(a.src);
+  useEffect(() => setSrc(a.src), [a.src]);
   return (
     <div
       translate="no"
@@ -18,13 +21,13 @@ export function AvatarBubble({
       aria-label={a.label}
     >
       <img
-        src={a.src}
+        src={src}
         alt=""
         width={size}
         height={size}
-        loading="lazy"
         className="w-full h-full object-cover"
         draggable={false}
+        onError={() => { if (src !== AVATARS[2].src) setSrc(AVATARS[2].src); }}
       />
     </div>
   );
