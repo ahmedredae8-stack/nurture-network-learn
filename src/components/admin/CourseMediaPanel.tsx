@@ -54,15 +54,81 @@ export function CourseMediaPanel() {
     await qc.invalidateQueries({ queryKey: ["media-steps"] });
   }
 
+  const units = Array.from(new Set((lessons.data ?? []).map((l) => l.unit))).sort((a, b) => a - b);
+
+  function exportTasks() {
+    const course = courses.data?.find((c) => c.id === courseId);
+    const tasks = (steps.data ?? [])
+      .filter((s) => !s.media_url && (unit === "" || lessonMap.get(s.lesson_id)?.unit === Number(unit)))
+      .map((s) => {
+        const l = lessonMap.get(s.lesson_id);
+        return { step_id: s.id, unit: l?.unit, lesson: l?.title, kind: s.kind, description: s.admin_note || s.content || "", output_svg: "" };
+      });
+    if (!tasks.length) return toast.info("لا توجد مهام ناقصة لهذا الاختيار");
+    const file = {
+      kodo_media_tasks: 1,
+      course: course?.title,
+      instructions: "لكل عنصر في tasks: اكتب كود SVG كامل (يبدأ بـ <svg) يوضّح description بأسلوب تعليمي مبهج ملوّن للطلاب، بالعربية إن احتوى نصًا، viewBox مناسب وبدون صور خارجية. ضعه في output_svg. لا تغيّر step_id. أعد الملف JSON كاملاً.",
+      tasks,
+    };
+    const blob = new Blob([JSON.stringify(file, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `kodo-media-${unit ? `unit-${unit}` : "course"}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  async function importTasks(file: File) {
+    setBusy("import");
+    try {
+      const json = JSON.parse(await file.text()) as { tasks?: { step_id?: string; output_svg?: string; output_url?: string }[] };
+      const known = new Map((steps.data ?? []).map((s) => [s.id, s]));
+      let ok = 0, skipped = 0;
+      for (const t of json.tasks ?? []) {
+        const step = t.step_id ? known.get(t.step_id) : undefined;
+        const svg = t.output_svg?.trim();
+        if (!step || (!svg?.startsWith("<svg") && !t.output_url)) { skipped++; continue; }
+        let url = t.output_url ?? "";
+        if (svg?.startsWith("<svg")) {
+          const up = await uploadFile("lesson-media", new File([svg], `step-${step.id}.svg`, { type: "image/svg+xml" }), `step-${step.id}-`);
+          url = up.url;
+        }
+        const { error } = await supabase.from("lesson_steps").update({ media_url: url, kind: step.kind === "video" ? "video" : "image" } as never).eq("id", step.id);
+        if (error) { skipped++; continue; }
+        ok++;
+      }
+      toast.success(`أُضيفت ${ok} وسيلة للدروس${skipped ? ` · تخطّي ${skipped}` : ""}`);
+      await qc.invalidateQueries({ queryKey: ["media-steps"] });
+      await qc.invalidateQueries({ queryKey: ["lesson-steps"] });
+    } catch (e) {
+      toast.error(e instanceof Error ? `ملف غير صالح: ${e.message}` : "ملف غير صالح");
+    } finally { setBusy(null); }
+  }
+
   return <div className="space-y-4">
     <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
-      <select value={courseId} onChange={(event) => setCourseId(event.target.value)} className="rounded-xl border-2 border-input bg-card px-3 py-2 font-bold">
+      <select value={courseId} onChange={(event) => { setCourseId(event.target.value); setUnit(""); }} className="rounded-xl border-2 border-input bg-card px-3 py-2 font-bold">
         <option value="">اختر الكورس</option>{courses.data?.map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}
       </select>
       <div className="grid grid-cols-3 rounded-xl bg-secondary p-1 text-xs font-extrabold">
         {(["missing", "done", "all"] as const).map((value) => <button key={value} onClick={() => setFilter(value)} className={`rounded-lg px-3 py-2 ${filter === value ? "bg-card text-primary shadow-sm" : "text-muted-foreground"}`}>{value === "missing" ? "ناقص" : value === "done" ? "مكتمل" : "الكل"}</button>)}
       </div>
     </div>
+    {courseId && <div className="rounded-2xl border-2 border-primary/30 bg-primary/5 p-3 space-y-2">
+      <div className="text-sm font-extrabold">التعاون مع Claude</div>
+      <p className="text-[11px] font-bold leading-5 text-muted-foreground">١) صدّر مهام الوحدة ٢) أعطِ الملف لـ Claude ليرسم الصور SVG ٣) ارفع الملف العائد فتُضاف الصور لدروسها تلقائيًا.</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <select value={unit} onChange={(e) => setUnit(e.target.value)} className="rounded-xl border-2 border-input bg-card px-2 py-1.5 text-xs font-bold">
+          <option value="">كل الوحدات</option>{units.map((u) => <option key={u} value={u}>الوحدة {u}</option>)}
+        </select>
+        <button onClick={exportTasks} className="inline-flex items-center gap-1 rounded-xl bg-primary px-3 py-1.5 text-xs font-extrabold text-primary-foreground"><Download className="h-4 w-4" /> تصدير المهام</button>
+        <label className="inline-flex cursor-pointer items-center gap-1 rounded-xl border-2 border-primary px-3 py-1.5 text-xs font-extrabold text-primary">
+          {busy === "import" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />} استيراد ملف Claude
+          <input type="file" accept="application/json,.json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void importTasks(f); e.target.value = ""; }} />
+        </label>
+      </div>
+    </div>}
     {!courseId && <p className="py-10 text-center text-sm font-bold text-muted-foreground">اختر كورسًا لرؤية طلبات الصور والفيديو.</p>}
     {(lessons.isLoading || steps.isLoading) && courseId && <Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" />}
     {courseId && !steps.isLoading && visible.length === 0 && <p className="py-10 text-center text-sm font-bold text-muted-foreground">لا توجد عناصر في هذه الحالة.</p>}
