@@ -168,3 +168,51 @@ function ThemePanel() {
     </div>
   );
 }
+
+/** Top-bar brand mark: a text wordmark or an uploaded animated SVG. */
+function LogoPanel() {
+  const { data: settings } = useSiteSettings();
+  const save = useSaveSetting();
+  const [mode, setMode] = useState<string>(settings?.logo_mode ?? "text");
+  const [text, setText] = useState(settings?.logo_text ?? "kodo");
+  const [busy, setBusy] = useState(false);
+  const svg = settings?.logo_svg;
+
+  async function run(fn: () => Promise<void>, ok: string) {
+    setBusy(true);
+    try { await fn(); toast.success(ok); }
+    catch (e) { toast.error(e instanceof Error ? e.message : "فشل الحفظ"); }
+    finally { setBusy(false); }
+  }
+
+  return (
+    <div className="bg-card border-2 border-border rounded-2xl p-3 space-y-3">
+      <div className="font-extrabold text-sm">شعار الشريط العلوي</div>
+      <div className="flex gap-2">
+        {[["text", "شعار نصي"], ["svg", "SVG متحرك"]].map(([id, label]) => (
+          <button key={id} disabled={busy} onClick={() => { setMode(id); void run(() => save("logo_mode", id), "تم الحفظ"); }}
+            className={`flex-1 rounded-xl border-2 py-2 text-xs font-extrabold ${mode === id ? "border-primary bg-primary/10" : "border-border"}`}>{label}</button>
+        ))}
+      </div>
+      {mode === "text" ? (
+        <div className="flex gap-2">
+          <input value={text} onChange={(e) => setText(e.target.value)} maxLength={24} className="flex-1 px-3 py-1.5 rounded-xl border-2 border-input bg-background font-bold text-sm" />
+          <button disabled={busy} onClick={() => run(() => save("logo_text", text.trim() || "kodo"), "تم حفظ النص")} className="text-xs font-extrabold text-primary">حفظ</button>
+        </div>
+      ) : (
+        <label className="flex items-center gap-1 text-xs font-extrabold text-primary cursor-pointer">
+          {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />} رفع ملف SVG
+          <input type="file" accept="image/svg+xml,.svg" className="hidden" onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) void run(async () => { const url = await uploadBranding("logo_svg", f); await save("logo_svg", url); }, "تم رفع الشعار");
+          }} />
+        </label>
+      )}
+      <div className="rounded-xl bg-secondary p-3 grid place-items-center h-16">
+        {mode === "svg" && svg
+          ? <object data={svg} type="image/svg+xml" className="h-12 w-auto pointer-events-none" aria-label="معاينة" />
+          : <span className="text-3xl font-black text-primary lowercase">{text || "kodo"}</span>}
+      </div>
+    </div>
+  );
+}

@@ -8,6 +8,13 @@
       "when": 1791110036241,
       "tag": "0000_forum_views_and_recent_course",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1791305880617,
+      "tag": "0001_admin_messages_from_admin_guard",
+      "breakpoints": true
     }
   ]
 }
