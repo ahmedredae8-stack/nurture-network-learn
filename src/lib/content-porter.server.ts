@@ -16,7 +16,7 @@ export type PortStep = {
   media_url?: string | null;
   image_note?: string | null;
   admin_note?: string | null;
-  options?: unknown;
+  options?: PortJson;
 };
 
 export type PortLesson = {
