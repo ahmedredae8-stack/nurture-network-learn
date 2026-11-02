@@ -145,7 +145,7 @@ export async function exportContent(args: { courseId: string; unitNumber?: numbe
           content: (s["content"] as string | null) ?? "",
           media_url: (s["media_url"] as string | null) ?? null,
           admin_note: (s["admin_note"] as string | null) ?? null,
-          options: s["options"] ?? null,
+          options: (s["options"] ?? null) as PortJson,
         })),
       })),
   }));
