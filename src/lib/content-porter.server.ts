@@ -6,6 +6,9 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 type StepKind = "text" | "image" | "video" | "question" | "simulation";
 
+/** Anything a lesson step's options JSON may hold (serializable only). */
+export type PortJson = string | number | boolean | null | PortJson[] | { [key: string]: PortJson };
+
 export type PortStep = {
   order?: number;
   kind?: StepKind;
