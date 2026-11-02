@@ -12,6 +12,7 @@ import { EconomySheet } from "@/components/EconomySheet";
 import { GEMS_PER_LESSON, loseHeart, nextStreak, regenerated } from "@/lib/economy";
 import { characterImage } from "@/lib/characterImage";
 import { toast } from "sonner";
+import { playSound } from "@/components/AppSounds";
 import mascot from "@/assets/mascot.png";
 import { BrandMascot } from "@/components/BrandMascot";
 import { Check, ChevronUp, Loader2, Target, Sparkles, X, Trophy, Heart } from "lucide-react";

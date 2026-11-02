@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, Film, Image as ImageIcon, Loader2, Trash2, Upload } from "lucide-react";
+import { CheckCircle2, Download, Film, Image as ImageIcon, Loader2, Trash2, Upload } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { uploadFile } from "@/lib/upload";
 import { toast } from "sonner";
@@ -14,6 +14,7 @@ export function CourseMediaPanel() {
   const [courseId, setCourseId] = useState("");
   const [filter, setFilter] = useState<"missing" | "done" | "all">("missing");
   const [busy, setBusy] = useState<string | null>(null);
+  const [unit, setUnit] = useState("");
   const courses = useQuery({ queryKey: ["media-courses"], queryFn: async () => {
     const { data, error } = await supabase.from("courses").select("id,title").order("order_index");
     if (error) throw error;

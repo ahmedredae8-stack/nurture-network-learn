@@ -6,6 +6,9 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 type StepKind = "text" | "image" | "video" | "question" | "simulation";
 
+/** Anything a lesson step's options JSON may hold (serializable only). */
+export type PortJson = string | number | boolean | null | PortJson[] | { [key: string]: PortJson };
+
 export type PortStep = {
   order?: number;
   kind?: StepKind;
@@ -16,7 +19,7 @@ export type PortStep = {
   media_url?: string | null;
   image_note?: string | null;
   admin_note?: string | null;
-  options?: unknown;
+  options?: PortJson;
 };
 
 export type PortLesson = {
@@ -142,7 +145,7 @@ export async function exportContent(args: { courseId: string; unitNumber?: numbe
           content: (s["content"] as string | null) ?? "",
           media_url: (s["media_url"] as string | null) ?? null,
           admin_note: (s["admin_note"] as string | null) ?? null,
-          options: s["options"] ?? null,
+          options: (s["options"] ?? null) as PortJson,
         })),
       })),
   }));
