@@ -13,6 +13,7 @@ import { GEMS_PER_LESSON, loseHeart, nextStreak, regenerated } from "@/lib/econo
 import { characterImage } from "@/lib/characterImage";
 import { toast } from "sonner";
 import { playSound } from "@/components/AppSounds";
+import { fireConfetti, fireConfettiSmall } from "@/components/Confetti";
 import mascot from "@/assets/mascot.png";
 import { BrandMascot } from "@/components/BrandMascot";
 import { Check, ChevronUp, Loader2, Target, Sparkles, X, Trophy, Heart } from "lucide-react";
@@ -108,7 +109,7 @@ function LessonPlayer() {
   const hearts = profile ? regenerated(profile).hearts : 5;
   const summaryIndex = steps.length + 1;
   const atSummary = shown >= summaryIndex;
-  useEffect(() => { if (atSummary && steps.length > 0) playSound("complete"); }, [atSummary, steps.length]);
+  useEffect(() => { if (atSummary && steps.length > 0) { playSound("complete"); fireConfetti(); } }, [atSummary, steps.length]);
   const currentStep = shown >= 1 && shown <= steps.length ? steps[shown - 1] : undefined;
   const blocked =
     !!currentStep &&
@@ -139,7 +140,11 @@ function LessonPlayer() {
     async (step: Step, index: number) => {
       setAnswers((a) => ({ ...a, [step.id]: index }));
       const opts = step.options as { answer?: number } | null;
-      if (opts?.answer !== undefined) playSound(opts.answer === index ? "success" : "wrong");
+      if (opts?.answer !== undefined) {
+        const right = opts.answer === index;
+        playSound(right ? "success" : "wrong");
+        if (right) fireConfettiSmall();
+      }
       if (!profile || opts?.answer === undefined || opts.answer === index) return;
       const left = await loseHeart(profile);
       qc.invalidateQueries({ queryKey: ["profile"] });

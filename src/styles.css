@@ -175,3 +175,34 @@
   animation: hint-up 1.4s ease-in-out infinite;
 }
 
+
+/* ============ Micro-interactions: springy, touchable UI ============ */
+@utility pressable {
+  transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 180ms ease, background-color 150ms ease;
+}
+@utility pressable-active {
+  transform: scale(0.94);
+}
+
+/* Any element that opts in gets a springy press feel on touch/click. */
+.pressable:active {
+  transform: scale(0.94);
+}
+
+@keyframes pop-in {
+  0% { transform: scale(0.6); opacity: 0; }
+  70% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@utility animate-pop-in {
+  animation: pop-in 300ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-4deg); }
+  75% { transform: rotate(4deg); }
+}
+@utility animate-wiggle {
+  animation: wiggle 0.5s ease-in-out;
+}
