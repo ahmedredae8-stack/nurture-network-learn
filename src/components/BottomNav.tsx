@@ -26,11 +26,12 @@ export function BottomNav() {
             <Link
               key={to}
               to={to}
-              className={`flex flex-col items-center gap-1 py-2.5 rounded-xl m-1 transition ${
+              data-sfx="tap"
+              className={`pressable flex flex-col items-center gap-1 py-2.5 rounded-xl m-1 transition ${
                 active ? "bg-secondary text-primary" : "text-muted-foreground hover:bg-secondary/60"
               }`}
             >
-              <Icon className="w-5 h-5 sm:w-6 sm:h-6" />
+              <Icon className={`w-5 h-5 sm:w-6 sm:h-6 ${active ? "animate-pop-in" : ""}`} />
               <span className="text-[9px] sm:text-[10px] font-extrabold">{label}</span>
             </Link>
           );
