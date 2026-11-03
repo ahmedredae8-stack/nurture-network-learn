@@ -371,7 +371,7 @@ function LessonPlayer() {
             <button
               onClick={reveal}
               disabled={blocked}
-              className="w-full flex flex-col items-center gap-0.5 py-2 rounded-2xl bg-secondary/70 text-primary font-extrabold text-sm disabled:opacity-50"
+              className="pressable w-full flex flex-col items-center gap-0.5 py-2 rounded-2xl bg-secondary/70 text-primary font-extrabold text-sm disabled:opacity-50"
             >
               <ChevronUp className={`w-5 h-5 ${blocked ? "" : "animate-hint-up"}`} />
               {blocked
@@ -498,7 +498,7 @@ function Bubble({ step, character, answer, onAnswer, onCodePass, lessonId, siteD
                   <button
                     key={i}
                     onClick={() => answer === undefined && onAnswer(i)}
-                    className={`w-full text-right px-4 py-3 rounded-2xl border-2 font-extrabold text-[14px] leading-7 transition ${
+                    className={`pressable w-full text-right px-4 py-3 rounded-2xl border-2 font-extrabold text-[14px] leading-7 transition ${
                       state === "right" ? "border-primary bg-primary/10 text-primary"
                       : state === "wrong" ? "border-heart bg-heart/10 text-heart"
                       : "border-input bg-background hover:border-primary/50"
