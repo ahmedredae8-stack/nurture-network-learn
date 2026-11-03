@@ -24,7 +24,9 @@ function getCtx() {
 function masterVolume() {
   if (typeof window === "undefined") return 0.8;
   const raw = Number(window.localStorage.getItem(VOL_KEY));
-  return Number.isFinite(raw) && raw >= 0 && raw <= 1 ? raw : 0.8;
+  // Never allow 0/NaN — exponentialRampToValueAtTime rejects non-positive targets.
+  const v = Number.isFinite(raw) ? raw : 0.8;
+  return Math.min(1, Math.max(0.05, v));
 }
 
 /** A soft marimba-like tone: sine body + quiet overtone, gentle attack, long-ish decay. */
@@ -51,7 +53,7 @@ function tone(
   g2.gain.value = 0.18;
 
   g.gain.setValueAtTime(0.0001, t0);
-  g.gain.exponentialRampToValueAtTime(vol * master, t0 + 0.015);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * master), t0 + 0.015);
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
   o.connect(g); o2.connect(g2); g2.connect(g);
   g.connect(c.destination);
