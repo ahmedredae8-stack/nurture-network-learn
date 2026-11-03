@@ -1,5 +1,6 @@
 import { NotificationsButton } from "@/components/NotificationsButton";
 import { NilexLogo } from "@/components/NilexLogo";
+import { SoundToggle } from "@/components/AppSounds";
 import { Flame, Gem, Heart } from "lucide-react";
 import { useProfile } from "@/lib/useProfile";
 import { Link } from "@tanstack/react-router";
@@ -17,6 +18,7 @@ export function AppTopBar() {
     <header translate="no" className="notranslate sticky top-0 z-20 bg-background/85 backdrop-blur-md border-b border-border">
       <div className="mx-auto max-w-2xl px-4 py-3 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
+          <SoundToggle />
           <NotificationsButton />
           <Link to="/" aria-label="kodo">
             <NilexLogo className="h-11 sm:h-12 drop-shadow-[0_2px_6px_rgba(0,0,0,0.12)]" />
