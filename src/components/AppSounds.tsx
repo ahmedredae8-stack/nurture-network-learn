@@ -93,7 +93,9 @@ export function playSound(kind: SoundKind) {
   if (!soundEnabled()) return;
   const c = getCtx();
   if (!c) return;
-  switch (kind) {
+  // Sounds must never break the app — swallow any WebAudio quirk.
+  try {
+    switch (kind) {
     case "tap": // tiny soft pluck, opt-in only
       tone(c, 620, 0, 0.07, 0.045, { glide: 540 });
       break;
