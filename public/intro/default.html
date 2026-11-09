@@ -13,7 +13,7 @@
 :root[data-theme="dark"] body{background:#0B1020}
 button,input{font:inherit}
 .phone{position:relative;width:100%;height:100dvh;min-height:560px;overflow:hidden;background:linear-gradient(180deg,var(--bg1),var(--bg2));display:flex;flex-direction:column}.top,.hero,.sheet{width:min(100%,680px);margin-inline:auto}.sheet{border-radius:30px 30px 0 0}@media(min-width:700px){.phone{padding-inline:18px}.hero{height:300px}.sheet{border-radius:30px 30px 0 0;box-shadow:0 -6px 24px rgba(15,27,77,.08)}}
-#splash{position:absolute;inset:0;width:100%;height:100%;z-index:30;object-fit:cover;transition:opacity .5s}#splash.out{opacity:0;pointer-events:none}
+#splash{position:absolute;inset:0;width:100%;height:100%;z-index:30;object-fit:contain;background:linear-gradient(180deg,#6BD3FF,#1F78FF);transition:opacity .5s}#splash.out{opacity:0;pointer-events:none}
 #skip{position:absolute;z-index:31;bottom:22px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.22);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:8px 22px;cursor:pointer}
 .top{height:46px;display:flex;align-items:center;gap:10px;padding:12px 16px 0}.back{border:0;background:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;color:var(--ink);box-shadow:0 2px 6px rgba(15,27,77,.12)}
 .prog{flex:1;display:flex;gap:6px}.prog i{flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.7);transition:background .3s}.prog i.on{background:var(--blue)}
@@ -209,7 +209,12 @@ function noMouth(on){K.classList.toggle('nomouth',on)}
 function reset(){clearTimeout(mouthT);noMouth(false);face(null);mood(null);look(0,0);state(null)}
 /* ---- splash ---- */
 function startFlow(){$('splash').classList.add('out');$('skip').style.display='none';setTimeout(function(){$('splash').style.display='none'},500);toName(true)}
-var splashT=setTimeout(startFlow,4800);$('skip').onclick=function(){clearTimeout(splashT);startFlow()};
+var splashT=setTimeout(startFlow,4800);
+/* ---- KODO signature voice: soft chime + spoken name ---- */
+(function(){try{var C=window.AudioContext||window.webkitAudioContext;var played=false;function chime(){if(played)return;played=true;try{var c=new C();var t=c.currentTime;[523.25,659.25,783.99,1046.5].forEach(function(f,i){var o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t+i*.09);g.gain.exponentialRampToValueAtTime(0.16,t+i*.09+.03);g.gain.exponentialRampToValueAtTime(0.0001,t+i*.09+1.1);o.connect(g);g.connect(c.destination);o.start(t+i*.09);o.stop(t+i*.09+1.2)})}catch(e){}
+try{var u=new SpeechSynthesisUtterance('Kodo');u.lang='en-US';u.rate=.85;u.pitch=1.25;u.volume=.9;var vs=speechSynthesis.getVoices();var v=vs.find(function(x){return /female|samantha|google us/i.test(x.name)})||vs.find(function(x){return /^en/.test(x.lang)});if(v)u.voice=v;setTimeout(function(){speechSynthesis.speak(u)},350)}catch(e){}}
+setTimeout(chime,3600);['pointerdown','keydown','touchstart'].forEach(function(ev){window.addEventListener(ev,function(){if(!played&&$('splash').style.display!=='none')chime()},{once:true})})}catch(e){}})();
+$('skip').onclick=function(){clearTimeout(splashT);startFlow()};
 /* ---- 1 name ---- */
 function toName(first){reset();show('s-name');prog(1);setBack(false);look(0,6);if(first)state('enter',1500);say('أهلاً! أنا كودو 👋 وش اسمك الكامل؟');setTimeout(function(){$('name').focus({preventScroll:true})},600)}
 var praised=false;

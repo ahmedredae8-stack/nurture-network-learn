@@ -15,6 +15,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { supabase } from "@/integrations/supabase/client";
 import { ThemeApplier } from "@/lib/theme";
 import { AppSounds } from "@/components/AppSounds";
+import { AdsManager } from "@/components/AdsManager";
 
 function NotFoundComponent() {
   return (
@@ -141,6 +142,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       <AppSounds />
+      <AdsManager />
       <Toaster position="top-center" richColors dir="rtl" />
     </QueryClientProvider>
   );

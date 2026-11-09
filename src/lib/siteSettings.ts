@@ -19,7 +19,8 @@ export type SettingKey =
   | "intro_html"
   | "logo_mode"
   | "logo_text"
-  | "logo_svg";
+  | "logo_svg"
+  | "ads_enabled";
 
 export const SETTING_LABELS: { key: SettingKey; label: string; hint: string }[] = [
   { key: "mascot", label: "الروبوت (الافتراضي)", hint: "يُستخدم في أي مكان لم تحدّد له صورة خاصة." },

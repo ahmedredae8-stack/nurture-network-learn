@@ -16,6 +16,8 @@ import { SchoolsPanel } from "@/components/admin/SchoolsPanel";
 import { AiKeyPanel } from "@/components/admin/AiKeyPanel";
 import { ContentPorter } from "@/components/admin/ContentPorter";
 import { CourseMediaPanel } from "@/components/admin/CourseMediaPanel";
+import { AdsPanel } from "@/components/admin/AdsPanel";
+import { MissingContentPanel } from "@/components/admin/MissingContentPanel";
 import { ProjectAdminThread } from "@/components/ProjectAdminThread";
 import { FileJson } from "lucide-react";
 import { MASCOT_MOODS } from "@/lib/mascotMoods";
@@ -45,7 +47,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
   component: AdminPage,
 });
 
-type Tab = "students" | "courses" | "lessons" | "characters" | "projects" | "notify" | "branding" | "factory" | "schools" | "aikey" | "porter" | "media";
+type Tab = "students" | "courses" | "lessons" | "characters" | "projects" | "notify" | "branding" | "factory" | "schools" | "aikey" | "porter" | "media" | "missing" | "ads";
 
 function AdminPage() {
   const { data: isAdmin, isLoading } = useIsAdmin();
@@ -90,6 +92,8 @@ function AdminPage() {
           <TabBtn active={tab === "aikey"} onClick={() => setTab("aikey")} icon={<KeyRound className="w-4 h-4" />} label="مفتاح الـAI" />
           <TabBtn active={tab === "porter"} onClick={() => setTab("porter")} icon={<FileJson className="w-4 h-4" />} label="استيراد/تصدير" />
           <TabBtn active={tab === "media"} onClick={() => setTab("media")} icon={<ImageIcon className="w-4 h-4" />} label="وسائط الكورسات" />
+          <TabBtn active={tab === "missing"} onClick={() => setTab("missing")} icon={<FileJson className="w-4 h-4" />} label="الناقص" />
+          <TabBtn active={tab === "ads"} onClick={() => setTab("ads")} icon={<Bell className="w-4 h-4" />} label="الإعلانات" />
         </div>
 
         {tab === "students" && <StudentsPanel />}
@@ -104,6 +108,8 @@ function AdminPage() {
         {tab === "aikey" && <AiKeyPanel />}
         {tab === "porter" && <ContentPorter />}
         {tab === "media" && <CourseMediaPanel />}
+        {tab === "missing" && <MissingContentPanel />}
+        {tab === "ads" && <AdsPanel />}
       </main>
       <BottomNav />
       {lesson && <LessonEditor lessonId={lesson} onClose={() => navigate({ to: "/admin", search: {} })} />}

@@ -152,9 +152,17 @@ export function SoundToggle() {
       onClick={() => { setSoundEnabled(!on); if (!on) playSound("pop"); }}
       aria-label={on ? "كتم الصوت" : "تشغيل الصوت"}
       title={on ? "كتم الصوت" : "تشغيل الصوت"}
-      className="pressable w-9 h-9 grid place-items-center rounded-full bg-secondary text-primary text-lg"
+      className={`pressable relative h-9 w-12 rounded-full border-2 transition-colors ${on ? "border-primary/40 bg-primary/10" : "border-border bg-secondary"}`}
     >
-      {on ? "🔊" : "🔇"}
+      <span className="absolute inset-0 flex items-center justify-center gap-[3px]">
+        {[0.5, 1, 0.7, 0.9].map((h, i) => (
+          <span
+            key={i}
+            className={`w-[3px] rounded-full ${on ? "bg-primary animate-pulse" : "bg-muted-foreground/50"}`}
+            style={{ height: on ? `${h * 16}px` : "3px", animationDelay: `${i * 0.15}s`, transition: "height .3s" }}
+          />
+        ))}
+      </span>
     </button>
   );
 }

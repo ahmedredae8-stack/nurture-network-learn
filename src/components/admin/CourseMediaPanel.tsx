@@ -15,6 +15,7 @@ export function CourseMediaPanel() {
   const [filter, setFilter] = useState<"missing" | "done" | "all">("missing");
   const [busy, setBusy] = useState<string | null>(null);
   const [unit, setUnit] = useState("");
+  const [includeDone, setIncludeDone] = useState(false);
   const courses = useQuery({ queryKey: ["media-courses"], queryFn: async () => {
     const { data, error } = await supabase.from("courses").select("id,title").order("order_index");
     if (error) throw error;
@@ -55,21 +56,33 @@ export function CourseMediaPanel() {
     await qc.invalidateQueries({ queryKey: ["media-steps"] });
   }
 
+  async function purgeNonSvg() {
+    const targets = (steps.data ?? []).filter((s) => s.media_url && !/\.svg(\?|$)/i.test(s.media_url) && !s.media_url.startsWith("data:image/svg"));
+    if (!targets.length) return toast.info("لا توجد صور غير SVG في هذا الكورس");
+    if (!confirm(`حذف ${targets.length} صورة غير SVG وترك أماكنها فارغة؟`)) return;
+    setBusy("purge");
+    const { error } = await supabase.from("lesson_steps").update({ media_url: null } as never).in("id", targets.map((t) => t.id));
+    setBusy(null);
+    if (error) return toast.error(error.message);
+    toast.success(`أُفرغت ${targets.length} صورة — جاهزة لاستقبال SVG`);
+    await qc.invalidateQueries({ queryKey: ["media-steps"] });
+  }
+
   const units = Array.from(new Set((lessons.data ?? []).map((l) => l.unit))).sort((a, b) => a - b);
 
   function exportTasks() {
     const course = courses.data?.find((c) => c.id === courseId);
     const tasks = (steps.data ?? [])
-      .filter((s) => !s.media_url && (unit === "" || lessonMap.get(s.lesson_id)?.unit === Number(unit)))
+      .filter((s) => (includeDone || !s.media_url) && (unit === "" || lessonMap.get(s.lesson_id)?.unit === Number(unit)))
       .map((s) => {
         const l = lessonMap.get(s.lesson_id);
-        return { step_id: s.id, unit: l?.unit, lesson: l?.title, kind: s.kind, description: s.admin_note || s.content || "", output_svg: "" };
+        return { step_id: s.id, unit: l?.unit, lesson: l?.title, kind: s.kind, description: s.admin_note || s.content || "", current_svg: s.media_url && /\.svg(\?|$)/i.test(s.media_url) ? s.media_url : "", new_description: "", output_svg: "" };
       });
     if (!tasks.length) return toast.info("لا توجد مهام ناقصة لهذا الاختيار");
     const file = {
       kodo_media_tasks: 1,
       course: course?.title,
-      instructions: "لكل عنصر في tasks: اكتب كود SVG كامل (يبدأ بـ <svg) يوضّح description بأسلوب تعليمي مبهج ملوّن للطلاب، بالعربية إن احتوى نصًا، viewBox مناسب وبدون صور خارجية. ضعه في output_svg. لا تغيّر step_id. أعد الملف JSON كاملاً.",
+      instructions: "لكل عنصر في tasks: إن كان description ضعيفًا أو غير مفيد للطالب فاكتب في new_description وصفًا تعليميًا يشرح فكرة الدرس (مخطط، خطوات، مقارنة، مثال من الحياة). ثم اكتب كود SVG كامل (يبدأ بـ <svg) يوضّح description بأسلوب تعليمي مبهج ملوّن للطلاب، بالعربية إن احتوى نصًا، viewBox مناسب وبدون صور خارجية. ضعه في output_svg. لا تغيّر step_id. أعد الملف JSON كاملاً.",
       tasks,
     };
     const blob = new Blob([JSON.stringify(file, null, 2)], { type: "application/json" });
@@ -83,12 +96,13 @@ export function CourseMediaPanel() {
   async function importTasks(file: File) {
     setBusy("import");
     try {
-      const json = JSON.parse(await file.text()) as { tasks?: { step_id?: string; output_svg?: string; output_url?: string }[] };
+      const json = JSON.parse(await file.text()) as { tasks?: { step_id?: string; output_svg?: string; output_url?: string; new_description?: string }[] };
       const known = new Map((steps.data ?? []).map((s) => [s.id, s]));
       let ok = 0, skipped = 0;
       for (const t of json.tasks ?? []) {
         const step = t.step_id ? known.get(t.step_id) : undefined;
         const svg = t.output_svg?.trim();
+        if (step && t.new_description?.trim()) await supabase.from("lesson_steps").update({ admin_note: t.new_description.trim() } as never).eq("id", step.id);
         if (!step || (!svg?.startsWith("<svg") && !t.output_url)) { skipped++; continue; }
         let url = t.output_url ?? "";
         if (svg?.startsWith("<svg")) {
@@ -124,6 +138,8 @@ export function CourseMediaPanel() {
           <option value="">كل الوحدات</option>{units.map((u) => <option key={u} value={u}>الوحدة {u}</option>)}
         </select>
         <button onClick={exportTasks} className="inline-flex items-center gap-1 rounded-xl bg-primary px-3 py-1.5 text-xs font-extrabold text-primary-foreground"><Download className="h-4 w-4" /> تصدير المهام</button>
+        <label className="inline-flex items-center gap-1 text-xs font-bold"><input type="checkbox" checked={includeDone} onChange={(e) => setIncludeDone(e.target.checked)} /> تضمين الصور الموجودة لتعديلها</label>
+        <button onClick={() => void purgeNonSvg()} disabled={busy === "purge"} className="inline-flex items-center gap-1 rounded-xl border-2 border-destructive px-3 py-1.5 text-xs font-extrabold text-destructive"><Trash2 className="h-4 w-4" /> حذف كل الصور غير SVG</button>
         <label className="inline-flex cursor-pointer items-center gap-1 rounded-xl border-2 border-primary px-3 py-1.5 text-xs font-extrabold text-primary">
           {busy === "import" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />} استيراد ملف Claude
           <input type="file" accept="application/json,.json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void importTasks(f); e.target.value = ""; }} />
