@@ -210,10 +210,11 @@ function reset(){clearTimeout(mouthT);noMouth(false);face(null);mood(null);look(
 /* ---- splash ---- */
 function startFlow(){$('splash').classList.add('out');$('skip').style.display='none';setTimeout(function(){$('splash').style.display='none'},500);toName(true)}
 var splashT=setTimeout(startFlow,4800);
-/* ---- KODO signature voice: soft chime + spoken name ---- */
-(function(){try{var C=window.AudioContext||window.webkitAudioContext;var played=false;function chime(){if(played)return;played=true;try{var c=new C();var t=c.currentTime;[523.25,659.25,783.99,1046.5].forEach(function(f,i){var o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t+i*.09);g.gain.exponentialRampToValueAtTime(0.16,t+i*.09+.03);g.gain.exponentialRampToValueAtTime(0.0001,t+i*.09+1.1);o.connect(g);g.connect(c.destination);o.start(t+i*.09);o.stop(t+i*.09+1.2)})}catch(e){}
-try{var u=new SpeechSynthesisUtterance('Kodo');u.lang='en-US';u.rate=.85;u.pitch=1.25;u.volume=.9;var vs=speechSynthesis.getVoices();var v=vs.find(function(x){return /female|samantha|google us/i.test(x.name)})||vs.find(function(x){return /^en/.test(x.lang)});if(v)u.voice=v;setTimeout(function(){speechSynthesis.speak(u)},350)}catch(e){}}
-setTimeout(chime,3600);['pointerdown','keydown','touchstart'].forEach(function(ev){window.addEventListener(ev,function(){if(!played&&$('splash').style.display!=='none')chime()},{once:true})})}catch(e){}})();
+/* ---- KODO signature voice: real recorded greeting, plays on open ---- */
+(function(){var au=new Audio('/intro/kodo-hello.mp3');au.preload='auto';au.volume=1;var played=false;
+function play(){if(played)return;var p=au.play();if(p&&p.then){p.then(function(){played=true}).catch(function(){})}else played=true}
+play();['pointerdown','keydown','touchstart'].forEach(function(ev){window.addEventListener(ev,play,{once:true})});
+window.addEventListener('message',function(e){if(e.data&&e.data.type==='kodo-play-intro')play()})})();
 $('skip').onclick=function(){clearTimeout(splashT);startFlow()};
 /* ---- 1 name ---- */
 function toName(first){reset();show('s-name');prog(1);setBack(false);look(0,6);if(first)state('enter',1500);say('أهلاً! أنا كودو 👋 وش اسمك الكامل؟');setTimeout(function(){$('name').focus({preventScroll:true})},600)}

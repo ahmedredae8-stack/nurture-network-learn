@@ -94,6 +94,7 @@ function IntroPage() {
           ref={frame}
           title="مقدمة kodo"
           className="w-full h-full border-0"
+          allow="autoplay"
           {...(custom ? { srcDoc: custom } : { src: "/intro/default.html" })}
         />
       )}

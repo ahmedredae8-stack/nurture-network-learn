@@ -339,10 +339,13 @@ function Home_() {
     const key = `${activeCourse?.id ?? "all"}:${doneInCourse}`;
     if (scrolledFor.current === key) return;
     scrolledFor.current = key;
-    const id = window.setTimeout(() => {
-      document.querySelector("[data-active-node]")?.scrollIntoView({ behavior: "smooth", block: "center" });
-    }, 250);
-    return () => window.clearTimeout(id);
+    // Jump instantly (no long smooth scroll) and retry while the path finishes laying out.
+    const timers = [60, 300, 800].map((ms) =>
+      window.setTimeout(() => {
+        document.querySelector("[data-active-node]")?.scrollIntoView({ behavior: "auto", block: "center" });
+      }, ms),
+    );
+    return () => timers.forEach((t) => window.clearTimeout(t));
   }, [lessonsQ.isLoading, progressQ.isLoading, total, doneInCourse, activeCourse?.id]);
 
 

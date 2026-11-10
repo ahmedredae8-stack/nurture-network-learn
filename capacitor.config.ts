@@ -5,7 +5,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
  * The app is server-rendered, so the shell loads the published site.
  */
 const config: CapacitorConfig = {
-  appId: 'app.lovable.kodo',
+  appId: 'app.lovable.nilex',
   appName: 'Kodo',
   webDir: 'dist',
   server: {

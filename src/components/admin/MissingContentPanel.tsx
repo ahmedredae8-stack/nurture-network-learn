@@ -6,7 +6,7 @@ import { exportCourseContent } from "@/lib/content-porter.functions";
 
 type Row = { courseId: string; title: string; units: { number: number; name: string; lessons: number; thin: number }[] };
 
-const MIN_STEPS = 15;
+const MIN_STEPS = 5;
 
 export function MissingContentPanel() {
   const q = useQuery({ queryKey: ["missing-content"], queryFn: async (): Promise<Row[]> => {
