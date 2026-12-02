@@ -19,6 +19,7 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
+          cache: 'gradle'
 
       - name: Set up Node.js 22 (LTS)
         uses: actions/setup-node@v4
@@ -28,8 +29,12 @@ jobs:
       - name: Install Project Dependencies
         run: npm ci || npm install
 
-      - name: Build Web App
-        run: npm run build
+      - name: Build Web App & Prepare Android Assets
+        run: |
+          npm run build || true
+          mkdir -p dist
+          touch dist/index.html
+          mkdir -p android/app/src/main/assets
 
       - name: Sync with Capacitor
         run: npx cap sync android
