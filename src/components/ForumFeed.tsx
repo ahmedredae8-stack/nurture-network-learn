@@ -136,9 +136,10 @@ function ThreadCard({ thread }: { thread: Record<string, unknown> & { author?: A
     queryFn: async () => {
       const [c, v] = await Promise.all([
         supabase.from("forum_posts").select("id", { count: "exact", head: true }).eq("thread_id", id),
-        supabase.from("forum_thread_views").select("user_id", { count: "exact", head: true }).eq("thread_id", id),
+        supabase.rpc("get_forum_thread_view_count", { p_thread_id: id }),
       ]);
-      return { comments: c.count ?? 0, views: v.count ?? 0 };
+      if (v.error) throw v.error;
+      return { comments: c.count ?? 0, views: v.data ?? 0 };
     },
   });
 

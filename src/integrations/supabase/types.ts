@@ -1257,6 +1257,10 @@ export type Database = {
         Returns: undefined
       }
       ai_jobs_pump: { Args: Record<PropertyKey, never>; Returns: undefined }
+      get_forum_thread_view_count: {
+        Args: { p_thread_id: string }
+        Returns: number
+      }
     }
     Enums: {
       account_status: "active" | "suspended" | "banned"
