@@ -43,6 +43,14 @@ jobs:
       - name: Sync with Capacitor
         run: npx cap sync android
 
+      - name: Generate Android App Icons from assets/icon-only.png
+        run: |
+          npx --yes @capacitor/assets@3 generate --android \
+            --iconBackgroundColor '#7FA6F8' \
+            --iconBackgroundColorDark '#7FA6F8' \
+            --splashBackgroundColor '#7FA6F8' \
+            --splashBackgroundColorDark '#7FA6F8'
+
       - name: Grant Execute Permission to Gradlew
         run: chmod +x android/gradlew
 
