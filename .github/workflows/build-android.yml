@@ -1,0 +1,60 @@
+name: Build Android Release (AAB & APK)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch: # يتيح لك تشغيل البناء يدوياً بضغطة زر من GitHub
+
+jobs:
+  build:
+    name: Build Android Bundle & APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Java JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Project Dependencies
+        run: npm ci || npm install
+
+      - name: Build Web App
+        run: npm run build
+
+      - name: Sync with Capacitor
+        run: npx cap sync android
+
+      - name: Grant Execute Permission to Gradlew
+        run: chmod +x android/gradlew
+
+      - name: Build Android App Bundle (AAB - Unsigned Release)
+        run: |
+          cd android
+          ./gradlew bundleRelease --stacktrace
+
+      - name: Build Android APK (Unsigned Release)
+        run: |
+          cd android
+          ./gradlew assembleRelease --stacktrace
+
+      - name: Upload AAB Artifact (for Google Play)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kodo-Release-Bundle-AAB
+          path: android/app/build/outputs/bundle/release/*.aab
+
+      - name: Upload APK Artifact (for Direct Testing)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kodo-Release-APK
+          path: android/app/build/outputs/apk/release/*.apk
