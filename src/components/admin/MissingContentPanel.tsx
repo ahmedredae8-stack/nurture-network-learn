@@ -27,13 +27,21 @@ export function MissingContentPanel() {
       const lessons = l.data ?? [];
       const counts = new Map<string, number>();
       const ids = lessons.map((x) => x.id);
-      for (let i = 0; i < ids.length; i += 200) {
-        const { data, error } = await supabase
-          .from("lesson_steps")
-          .select("lesson_id")
-          .in("lesson_id", ids.slice(i, i + 200));
-        if (error) throw error;
-        for (const s of data ?? []) counts.set(s.lesson_id, (counts.get(s.lesson_id) ?? 0) + 1);
+      // Supabase returns at most 1000 rows per request, so read each chunk page by page.
+      const PAGE = 1000;
+      for (let i = 0; i < ids.length; i += 50) {
+        const chunk = ids.slice(i, i + 50);
+        for (let from = 0; ; from += PAGE) {
+          const { data, error } = await supabase
+            .from("lesson_steps")
+            .select("id,lesson_id")
+            .in("lesson_id", chunk)
+            .order("id")
+            .range(from, from + PAGE - 1);
+          if (error) throw error;
+          for (const s of data ?? []) counts.set(s.lesson_id, (counts.get(s.lesson_id) ?? 0) + 1);
+          if (!data || data.length < PAGE) break;
+        }
       }
 
       const stats = { total: lessons.length, complete: 0, thin: 0, empty: 0 };
